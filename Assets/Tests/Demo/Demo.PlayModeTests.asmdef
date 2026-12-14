@@ -1,0 +1,1 @@
+{"name":"Demo.PlayModeTests","references":["Demo","ClimbLearning","Climber","Structures","Unity.ML-Agents","Unity.InferenceEngine"],"optionalUnityReferences":["TestAssemblies"]}

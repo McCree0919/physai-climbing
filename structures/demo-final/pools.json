@@ -1,0 +1,82 @@
+{
+    "version": 1,
+    "root": "../..",
+    "rule": "final demo display pool: c2_s2026 20/20 feasible confirmation structures, tallest first, 5 Standard + 5 Hard interleaved; not a sample",
+    "twoStepShare": 0.0,
+    "twoStep": {
+        "id": "smoke-stairs",
+        "path": "structures/curriculum-v1/two-step.json",
+        "sha256": "efebb82860fc628de4f047c2ea082ddfb3ab1f3b7c641396acc85a59563665d7",
+        "cluster": "smoke-stairs"
+    },
+    "stages": [
+        {
+            "name": "demo",
+            "pool": "demo",
+            "structures": [
+                {
+                    "id": "confirm-stack2-standard-300097",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-standard-300097.json",
+                    "sha256": "765c1087da15f58561638ba38a411bdf1ff9add72cea9e1afdfa3bd8f59f164c",
+                    "cluster": "confirm-stack2-standard-300097"
+                },
+                {
+                    "id": "confirm-stack2-hard-300147",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-hard-300147.json",
+                    "sha256": "92c3c6ede6b24d70945b11fa389934b4aaf93aa22c28f4d07d268ce1355def20",
+                    "cluster": "confirm-stack2-hard-300147"
+                },
+                {
+                    "id": "confirm-stack2-standard-300158",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-standard-300158.json",
+                    "sha256": "432196d690e9cb9bb17d7bb0d79a0574bbe520ecbfc2310f59d1dbcf3f873db2",
+                    "cluster": "confirm-stack2-standard-300158"
+                },
+                {
+                    "id": "confirm-stack2-hard-300484",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-hard-300484.json",
+                    "sha256": "e71309bd3dbcd4761689d8d67f6a1cdf642ab335570ee558e1c71c45e24eb1d4",
+                    "cluster": "confirm-stack2-hard-300484"
+                },
+                {
+                    "id": "confirm-stack2-standard-300174",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-standard-300174.json",
+                    "sha256": "fccab9f9bb8881bdff3381c26405d0d30d03359e6edced6fefcff526fae2c2ee",
+                    "cluster": "confirm-stack2-standard-300174"
+                },
+                {
+                    "id": "confirm-stack2-hard-300300",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-hard-300300.json",
+                    "sha256": "ea916cd9e4544a22d34b763d660c42d4416fe54c6a6545cef9a8f6ffe41854e5",
+                    "cluster": "confirm-stack2-hard-300300"
+                },
+                {
+                    "id": "confirm-stack2-standard-300257",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-standard-300257.json",
+                    "sha256": "3cd7f0ddb96d0130dc186bdc89531dac5256138a78c2d354901f0385ab05a1f0",
+                    "cluster": "confirm-stack2-standard-300257"
+                },
+                {
+                    "id": "confirm-stack2-hard-300368",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-hard-300368.json",
+                    "sha256": "f9618c94edecd283d89698808f7f1e77b62d7e0f479b2d966bd2ffb1b2b47f9e",
+                    "cluster": "confirm-stack2-hard-300368"
+                },
+                {
+                    "id": "confirm-stack2-standard-300121",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-standard-300121.json",
+                    "sha256": "e5670417a638988c4d9075992e5aaff0b96701eadce01b9aa6aa22f274c5df38",
+                    "cluster": "confirm-stack2-standard-300121"
+                },
+                {
+                    "id": "confirm-stack2-hard-300038",
+                    "path": "structures/box-stacks-v3-confirm/confirm-stack2-hard-300038.json",
+                    "sha256": "bab3b62d9b6709c39291b62cd824f3ca7411af3406c7de09886ea5ec9b0bd55c",
+                    "cluster": "confirm-stack2-hard-300038"
+                }
+            ],
+            "pools": []
+        }
+    ],
+    "validation": []
+}
