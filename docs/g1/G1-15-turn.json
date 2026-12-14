@@ -1,0 +1,123 @@
+{
+  "source": "u052-online",
+  "hashes": {
+    "bank.xml": "9a5a86403b0f3261b3bdb1b317974276ed7ff8f2d0107a66cf26df2c30e65926",
+    "choice.json": "110cf9f745f9e1a590ba7533c62cb42af20622a4a5e41c192065b8777b700d62",
+    "forces.npz": "0b7f55afd56c2187801815159b8ae404070365e9f9b4ea45b81124693eaeb231",
+    "layout.json": "0c3b703a0c632a471145cf5e9d67b6b9f9178751b29e66711e696823ed4bfb64",
+    "rig.xml": "9a5a86403b0f3261b3bdb1b317974276ed7ff8f2d0107a66cf26df2c30e65926",
+    "states.npz": "f23a015dc9e6dbbb908faf88288d4440550bff2358f2d105d710504aabfd95b3",
+    "summary.json": "07b976778471674a04dcab22c2f69cf8c96ddbdcdb5f5d6f47d2697e40383038",
+    "switches.npz": "1d853cf1f4cbbee5621adaa791e986bf54d1171c13ffdbac1320499d7fec9d03",
+    "verify.json": "166042e85cf18e3981a0dcaadd0eac8ff5fc07b0164865b4256d0b34c58cc528"
+  },
+  "measured_grips": [
+    {
+      "t": 1.498,
+      "measurement_t": 1.496,
+      "mid": 0.03997136070946279,
+      "palms": [
+        [
+          0.03500103092391356,
+          0.2850025544149071,
+          0.7770001513116108
+        ],
+        [
+          0.0350122327673235,
+          -0.20505983299598154,
+          0.7776450465109621
+        ]
+      ],
+      "planned": 0.04
+    },
+    {
+      "t": 12.414,
+      "measurement_t": 12.412,
+      "mid": -0.03993119766387923,
+      "palms": [
+        [
+          0.5749985414770001,
+          0.20499965293038952,
+          1.5269928291954797
+        ],
+        [
+          0.5752577752676362,
+          -0.284862048258148,
+          1.5276615100007196
+        ]
+      ],
+      "planned": -0.04
+    }
+  ],
+  "bridge_start_s": 10.784,
+  "upper_mantle_s": 16.508,
+  "sole_positions_m": [
+    [
+      [
+        0.0778483683295233,
+        0.16718027715087347,
+        0.7499884247682548
+      ],
+      [
+        0.07765723674239736,
+        -0.08727211854287267,
+        0.7499843644439842
+      ]
+    ],
+    [
+      [
+        0.261540326273727,
+        0.08153986102623259,
+        0.7498690449847452
+      ],
+      [
+        0.2600009393729326,
+        -0.15851791776540186,
+        0.7498359150248249
+      ]
+    ]
+  ],
+  "sole_lateral_m": [
+    -0.08564041612464088,
+    -0.07124579922252919
+  ],
+  "measured_turn": true,
+  "pass15": true,
+  "simulation_s": 23.918,
+  "interval_s": 0.002,
+  "note": "One recorded trial. Cameras share a clock. Midpoints sampled immediately before the first shared-grip integration tick. Sole positions are live model sites, not ankle centres.",
+  "slow_range_s": [
+    10.634,
+    16.508
+  ],
+  "slow_rate": 0.5,
+  "hold_s": 1.4,
+  "video": {
+    "mode": "compare",
+    "pairedAsRequested": true,
+    "avc": true,
+    "allEncoded": true,
+    "timeline": true,
+    "seek0.001": true,
+    "seek16.246": true,
+    "seek32.492": true,
+    "frameCount": 838,
+    "seconds": 33.52,
+    "bytes": 13048783,
+    "presentation_before_tail": 32.492
+  },
+  "cuts": {
+    "first": 1.978,
+    "reach": 14.633999999999999,
+    "feet": 20.781999999999996,
+    "final": 31.671999999999997
+  },
+  "draft": false,
+  "output": {
+    "G1-15-turn-feet.png": "f7dff57717c715292e4e83c7b1a23ca9f2bd3c10f08267bbffe1f6a396821df8",
+    "G1-15-turn-final.png": "412b103404f1446a3a5f9b1a5c25ca7c747f214239afdf53665c8a072c4ff635",
+    "G1-15-turn-first.png": "a52954b383f2ee88194b300b9967d1197cb7088c19cc3ca7239a41ad87cccb67",
+    "G1-15-turn-reach.png": "a7ec10d9c1845f52fa92111a89ff7afa8b69a171da18fe72640aefc52f84af2b",
+    "G1-15-turn.mp4": "7d18010e4340e898d7eae1f7ed6c20c0cfc360f5bc51ea1b026bd432fd90b3e0"
+  }
+}

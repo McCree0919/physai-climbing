@@ -1,0 +1,22 @@
+{
+  "G1-15-turn-reach.png": "a7ec10d9c1845f52fa92111a89ff7afa8b69a171da18fe72640aefc52f84af2b",
+  "G1-15-turn.json": "64699877709a93162baab4f08751206647dcc5279d62b5504234bc070cd18b58",
+  "G1-15-turn.mp4": "7d18010e4340e898d7eae1f7ed6c20c0cfc360f5bc51ea1b026bd432fd90b3e0",
+  "G1_15_PROTOCOL.md": "ad268c374b440aa6524823745187cc89fee7c74fcfca772adf99f8ac48504a60",
+  "choice13.py": "f7456381b96cc75bf13c8f8e241eddc43f5c4d7fd7c4589ce1a92e95c3f7aa20",
+  "exam.csv": "f95dffc0e5c6ead207cb07a1d4ad1bbfcea9c6f9c352f0b9b4e9e083e2f567ce",
+  "fixed/choice.json": "e3053a68236066bc8cb0952ce74e1fbc145818f5d20a3db3c363633fa2e0f463",
+  "fixed/layout.json": "0c3b703a0c632a471145cf5e9d67b6b9f9178751b29e66711e696823ed4bfb64",
+  "fixed/summary.json": "be56b4768834d12f270f36c55b72c2fda02f1e5eb25511c6b4edf60c2548fc89",
+  "fixed/verify.json": "d4042f037534c3dccb85546e8b1b73cb447fb2cf801c96ef6d8a89619833eda6",
+  "layout13.py": "36169d6ebdbb908e5db809701b4e915688de28e2bb43ecd3c0bf514d032563c4",
+  "layouts.jsonl": "2c00a89f1a4ed5902d567e2cc3c4b8d6a8fd188c42f80a37f9a35e6b5ba5aa1a",
+  "online/choice.json": "110cf9f745f9e1a590ba7533c62cb42af20622a4a5e41c192065b8777b700d62",
+  "online/layout.json": "0c3b703a0c632a471145cf5e9d67b6b9f9178751b29e66711e696823ed4bfb64",
+  "online/summary.json": "07b976778471674a04dcab22c2f69cf8c96ddbdcdb5f5d6f47d2697e40383038",
+  "online/verify.json": "166042e85cf18e3981a0dcaadd0eac8ff5fc07b0164865b4256d0b34c58cc528",
+  "planner14.py": "75b3791889343fb0568635ef65700c008abb251406da7e6ff17246f556d7e4a9",
+  "planner15.py": "c0ecc4bfbc8e37317fdacea804628bbb17cff8d6eec4865e7462e8c1380dd49c",
+  "preregistration.md": "df4780f4f8f46196d31877a6c00466257135bb98352a3eea0d4c8887ad33fdff",
+  "warehouse_kit.json": "85eda583322befc93acafaa18544654ee9caeda9d025a5f7d6be27d9664b5765"
+}

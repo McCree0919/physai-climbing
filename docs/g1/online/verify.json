@@ -1,0 +1,438 @@
+{
+  "mode": "full",
+  "pass_all": false,
+  "task_errors": [
+    "missing_branch"
+  ],
+  "two_levels": true,
+  "branch": null,
+  "branch_y_m": 0.03997136070946279,
+  "branch_step": 749,
+  "branch_palms_xyz": [
+    [
+      0.03500103092391356,
+      0.2850025544149071,
+      0.7770001513116108
+    ],
+    [
+      0.0350122327673235,
+      -0.20505983299598154,
+      0.7776450465109621
+    ]
+  ],
+  "target_y_m": [
+    -0.16,
+    0.16
+  ],
+  "start_y": 0.0,
+  "lower_hold_valid": [
+    true,
+    true
+  ],
+  "upper_hold_valid": [
+    true,
+    true
+  ],
+  "branch_dead_zone_m": 0.05,
+  "support": {
+    "fixed": true,
+    "base_x": 0.841,
+    "base_y": -0.059,
+    "x_margin_m": 0.07400000000000007,
+    "y_margin_m": 0.273
+  },
+  "physics_ok": true,
+  "errors": [],
+  "steps": 11959,
+  "seconds": 23.918,
+  "S": true,
+  "H": true,
+  "stable_steps": 326,
+  "terminal_stable_steps": 265,
+  "s_step": 10249,
+  "first_touch_step": 8789,
+  "h_step": 2837,
+  "h_start_step": 2763,
+  "h_fraction": 0.2748049824865581,
+  "h_rise_m": 0.030871095579951935,
+  "peak_lift_fraction": 1.3828354517328796,
+  "peak_rise_m": 0.17282489079473107,
+  "h_status": "observed",
+  "first_stage": {
+    "S": true,
+    "H": true,
+    "stable_steps": 544,
+    "terminal_stable_steps": 0,
+    "s_step": 5377,
+    "first_touch_step": 3195,
+    "h_step": 2837,
+    "h_start_step": 2763,
+    "h_fraction": 0.2748049824865581,
+    "h_rise_m": 0.030871095579951935,
+    "peak_lift_fraction": 1.3828354517328796,
+    "peak_rise_m": 0.17282489079473107,
+    "h_status": "observed"
+  },
+  "final_stage": {
+    "S": true,
+    "H": true,
+    "stable_steps": 326,
+    "terminal_stable_steps": 265,
+    "s_step": 10249,
+    "first_touch_step": 8789,
+    "h_step": 8431,
+    "h_start_step": 8357,
+    "h_fraction": 0.2758702755034034,
+    "h_rise_m": 0.03084400657811459,
+    "peak_lift_fraction": 1.3761275210761588,
+    "peak_rise_m": 0.17286338579211646,
+    "h_status": "observed"
+  },
+  "qpos_error": 0.0,
+  "qvel_error": 0.0,
+  "root_actuation": 0.0,
+  "applied_force": 0.0,
+  "max_depth_mm": 1.9911402109313814,
+  "speed_ratio": 0.5139741011982402,
+  "torque_ratio": 1.0,
+  "angle_excess_rad": 0.0,
+  "ctrl_excess_rad": 0.0,
+  "max_balance_error_n": 6.821210263296962e-13,
+  "time_error_s": 2.376765451117535e-12,
+  "locked_gap_mm": 0.6221385055231224,
+  "events": {
+    "foot_top": [
+      8789,
+      8789
+    ],
+    "first_foot_top": [
+      3195,
+      3195
+    ],
+    "first_pelvis_over_edge": 3185,
+    "pelvis_over_edge": 8778,
+    "first_other_contact": null,
+    "first_depth_over_3mm": null,
+    "first_speed_violation": null,
+    "first_angle_violation": null
+  },
+  "events_match": true,
+  "logged_state_events": {
+    "S": true,
+    "H": true,
+    "stable_steps": 326,
+    "terminal_stable_steps": 265,
+    "s_step": 10249,
+    "first_touch_step": 8789,
+    "h_step": 2837,
+    "h_start_step": 2763,
+    "h_fraction": 0.2748049824865581,
+    "h_rise_m": 0.030871095579951935,
+    "peak_lift_fraction": 1.3828354517328796,
+    "peak_rise_m": 0.17282489079473107,
+    "h_status": "observed",
+    "first_stage": {
+      "S": true,
+      "H": true,
+      "stable_steps": 544,
+      "terminal_stable_steps": 0,
+      "s_step": 5377,
+      "first_touch_step": 3195,
+      "h_step": 2837,
+      "h_start_step": 2763,
+      "h_fraction": 0.2748049824865581,
+      "h_rise_m": 0.030871095579951935,
+      "peak_lift_fraction": 1.3828354517328796,
+      "peak_rise_m": 0.17282489079473107,
+      "h_status": "observed"
+    },
+    "final_stage": {
+      "S": true,
+      "H": true,
+      "stable_steps": 326,
+      "terminal_stable_steps": 265,
+      "s_step": 10249,
+      "first_touch_step": 8789,
+      "h_step": 8431,
+      "h_start_step": 8357,
+      "h_fraction": 0.2758702755034034,
+      "h_rise_m": 0.03084400657811459,
+      "peak_lift_fraction": 1.3761275210761588,
+      "peak_rise_m": 0.17286338579211646,
+      "h_status": "observed"
+    }
+  },
+  "initial_sole_gap_mm": [
+    -0.03999999999999403,
+    -0.03999999999999403
+  ],
+  "weight_n": 314.95845991680005,
+  "rise_m": 1.5204914261952047,
+  "max_rise_m": 1.5207547793799066,
+  "max_tilt_deg": 118.51137780968982,
+  "max_torque_nm": 122.59387566634196,
+  "max_speed_rad_s": 10.279482023964803,
+  "world_depth_over_1mm_steps": 42,
+  "max_self_depth_mm": 1.8553338374022783,
+  "excluded_overlap_mm": 27.918102259314317,
+  "foot_display_penetration_mm": 0.0,
+  "contact_exclusions": [
+    [
+      "pelvis",
+      "left_hip_yaw_link"
+    ],
+    [
+      "pelvis",
+      "right_hip_yaw_link"
+    ]
+  ],
+  "material_rule": "equal priority, max componentwise",
+  "friction_xy": [
+    [
+      0.15,
+      0.15
+    ]
+  ],
+  "hand_force_error_n": 0.0,
+  "foot_force_error_n": 0.0,
+  "contacts": {
+    "left_ankle_roll_link/ground": {
+      "first": 1,
+      "last": 2854,
+      "samples": 9447,
+      "peak_normal_n": 113.46592343333606,
+      "depth_mm": 0.5744125624381125
+    },
+    "right_ankle_roll_link/ground": {
+      "first": 1,
+      "last": 2855,
+      "samples": 9425,
+      "peak_normal_n": 148.05925345402383,
+      "depth_mm": 0.5332157924680972
+    },
+    "left_wrist_roll_rubber_hand/crate_top": {
+      "first": 675,
+      "last": 3498,
+      "samples": 1668,
+      "peak_normal_n": 1263.1493161937046,
+      "depth_mm": 0.035823222159645646
+    },
+    "right_wrist_roll_rubber_hand/crate_top": {
+      "first": 767,
+      "last": 3498,
+      "samples": 1583,
+      "peak_normal_n": 1261.5726364559548,
+      "depth_mm": 0.03787352849613304
+    },
+    "left_ankle_roll_link/right_ankle_roll_link": {
+      "first": 3103,
+      "last": 8705,
+      "samples": 18,
+      "peak_normal_n": 201.38022808011644,
+      "depth_mm": 1.8553338374022783
+    },
+    "left_ankle_roll_link/left_wrist_roll_rubber_hand": {
+      "first": 3161,
+      "last": 8758,
+      "samples": 8,
+      "peak_normal_n": 356.8346054035762,
+      "depth_mm": 1.0895786362948474
+    },
+    "right_ankle_roll_link/right_wrist_roll_rubber_hand": {
+      "first": 3161,
+      "last": 8758,
+      "samples": 8,
+      "peak_normal_n": 356.92387224175036,
+      "depth_mm": 1.0916637154943023
+    },
+    "left_ankle_roll_link/crate_top": {
+      "first": 3195,
+      "last": 8447,
+      "samples": 16595,
+      "peak_normal_n": 349.10991504867053,
+      "depth_mm": 1.9904924867292184
+    },
+    "right_ankle_roll_link/crate_top": {
+      "first": 3195,
+      "last": 8449,
+      "samples": 16605,
+      "peak_normal_n": 348.6091324616294,
+      "depth_mm": 1.9911402109313814
+    },
+    "left_knee_link/left_wrist_roll_rubber_hand": {
+      "first": 3523,
+      "last": 9145,
+      "samples": 23,
+      "peak_normal_n": 301.7705386312554,
+      "depth_mm": 1.2429196703728669
+    },
+    "right_knee_link/right_wrist_roll_rubber_hand": {
+      "first": 3523,
+      "last": 9145,
+      "samples": 23,
+      "peak_normal_n": 300.3849541089028,
+      "depth_mm": 1.21039864800725
+    },
+    "left_wrist_roll_rubber_hand/crate2_top": {
+      "first": 6184,
+      "last": 9091,
+      "samples": 1606,
+      "peak_normal_n": 1273.9595900845375,
+      "depth_mm": 0.03607167292316374
+    },
+    "right_wrist_roll_rubber_hand/crate2_top": {
+      "first": 6229,
+      "last": 9091,
+      "samples": 1579,
+      "peak_normal_n": 1268.3847917283445,
+      "depth_mm": 0.0397609104739495
+    },
+    "left_ankle_roll_link/crate2_top": {
+      "first": 8789,
+      "last": 11959,
+      "samples": 9807,
+      "peak_normal_n": 322.19789737126547,
+      "depth_mm": 1.8688991405041389
+    },
+    "right_ankle_roll_link/crate2_top": {
+      "first": 8789,
+      "last": 11959,
+      "samples": 9780,
+      "peak_normal_n": 322.4086944059071,
+      "depth_mm": 1.8684192205945482
+    }
+  },
+  "catches": [
+    {
+      "side": 0,
+      "level": 1,
+      "step": 659,
+      "time_s": 1.316,
+      "gap_mm": 0.6521870037013674,
+      "palm_xyz": [
+        0.03499381379094839,
+        0.28507607576672744,
+        0.7776477052542101
+      ],
+      "hold_xyz": [
+        0.035,
+        0.285,
+        0.777
+      ],
+      "surface_mm": 0.6477052542101202,
+      "speed_m_s": 0.05010364752143795
+    },
+    {
+      "side": 1,
+      "level": 1,
+      "step": 749,
+      "time_s": 1.496,
+      "gap_mm": 0.6479310374637748,
+      "palm_xyz": [
+        0.0350122327673235,
+        -0.20505983299598154,
+        0.7776450465109621
+      ],
+      "hold_xyz": [
+        0.035,
+        -0.205,
+        0.777
+      ],
+      "surface_mm": 0.6450465109621127,
+      "speed_m_s": 0.051612923452190373
+    },
+    {
+      "side": 0,
+      "level": 2,
+      "step": 6159,
+      "time_s": 12.316,
+      "gap_mm": 0.7381788278659481,
+      "palm_xyz": [
+        0.575009193059371,
+        0.20504823399541713,
+        1.5277365439235069
+      ],
+      "hold_xyz": [
+        0.575,
+        0.205,
+        1.527
+      ],
+      "surface_mm": 0.7365439235066628,
+      "speed_m_s": 0.04916190504551774
+    },
+    {
+      "side": 1,
+      "level": 2,
+      "step": 6207,
+      "time_s": 12.412,
+      "gap_mm": 0.7232387245834494,
+      "palm_xyz": [
+        0.5752577752676362,
+        -0.284862048258148,
+        1.5276615100007196
+      ],
+      "hold_xyz": [
+        0.575,
+        -0.285,
+        1.527
+      ],
+      "surface_mm": 0.6615100007195917,
+      "speed_m_s": 0.015185042822971532
+    }
+  ],
+  "releases": [
+    {
+      "side": 0,
+      "level": 1,
+      "step": 3476,
+      "time_s": 6.95
+    },
+    {
+      "side": 1,
+      "level": 1,
+      "step": 3476,
+      "time_s": 6.95
+    },
+    {
+      "side": 0,
+      "level": 2,
+      "step": 9070,
+      "time_s": 18.138
+    },
+    {
+      "side": 1,
+      "level": 2,
+      "step": 9070,
+      "time_s": 18.138
+    }
+  ],
+  "pass14": true,
+  "pass15": true,
+  "measured_lane_m": 0.03997136070946279,
+  "midpoint_ok": true,
+  "upper_midpoint_ok": true,
+  "upper_measured_m": -0.03993119766387923,
+  "upper_branch": null,
+  "upper_step": 6207,
+  "upper_palms_xyz": [
+    [
+      0.5749985414770001,
+      0.20499965293038952,
+      1.5269928291954797
+    ],
+    [
+      0.5752577752676362,
+      -0.284862048258148,
+      1.5276615100007196
+    ]
+  ],
+  "turn_measured": true,
+  "roles": {
+    "crate": "c",
+    "base2": "a",
+    "crate2": "f"
+  },
+  "box_count": 3,
+  "layout_sha256": "60c27be8f5a5f5c2bb83821a63ffeb9234e20f8f3650c2dde94811e3f155187f",
+  "lock_steps": 5728
+}

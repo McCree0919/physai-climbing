@@ -1,3 +1,4 @@
 structures/** -text
 *.onnx binary
 *.mp4 binary
+docs/g1/** -text

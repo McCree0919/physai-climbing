@@ -1,0 +1,58 @@
+{
+  "ok": true,
+  "reason": "",
+  "roles": {
+    "crate": "c",
+    "base2": "a",
+    "crate2": "f"
+  },
+  "cfg": {
+    "d": 0.275,
+    "lower": 0.285,
+    "base": -0.059,
+    "base_x": 0.841,
+    "upper": 0.54,
+    "shift": -0.286
+  },
+  "pairs": [
+    {
+      "lane": 0.04,
+      "upper_lane": -0.04,
+      "travel": 0.08,
+      "margin": 0.009,
+      "upper_margin": 0.009,
+      "foot_margin": 0.0555,
+      "goal": 0.04
+    },
+    {
+      "lane": 0.06,
+      "upper_lane": -0.04,
+      "travel": 0.1,
+      "margin": 0.009,
+      "upper_margin": 0.009,
+      "foot_margin": 0.0555,
+      "goal": 0.04
+    }
+  ],
+  "lane": 0.04,
+  "upper_lane": -0.04,
+  "graph": [
+    {
+      "box": "c",
+      "height": 0.75,
+      "d": 0.275,
+      "y": 0.285,
+      "step": 0.75,
+      "to_goal": true
+    }
+  ],
+  "route_count": 1,
+  "must_turn": true,
+  "start_y": 0.0,
+  "policy": "online",
+  "method": "geometry",
+  "seed": null,
+  "selected_upper": -0.04,
+  "side": 0,
+  "case": "u052-online"
+}

@@ -35,5 +35,9 @@ Each policy ran 20 deterministic episodes from the ground per feasible structure
 
 This course snapshot includes the demo policy and archived confirmation results. Full evaluation requires player builds and both training checkpoints, which are excluded. Historical commit IDs and references to additional experiments in the reports refer to the development repository.
 
+## Additional experiment: G1 humanoid climbing
+
+[Watch a two-level climb and inspect the G1 results](docs/g1/README.md). In a separate MuJoCo experiment, a geometry-based controller changed grip locations between crates. The evidence includes a fixed-grip comparison, all 120 registered layouts and a runnable planner check.
+
 ## Use of AI tools
 The implementation was written mainly by the AI coding assistants Claude Code and Codex under the direction of the authors, who set the research direction, designed the experiments and acceptance criteria, made the key decisions and reviewed the results. The paper was also written with AI assistance.
