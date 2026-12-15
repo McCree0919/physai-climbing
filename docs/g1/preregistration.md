@@ -1,10 +1,31 @@
-# G1-15A / E 独立题组登记
+# G1-15A / E independent layout registration
 
-本次采用盲于物理结果的程序题组。登记和去重只读取箱体几何，不读取历史成功率、轨迹、控制器输出或日志。这不是人工双盲试验。
+English translation of the original registration. Selection and deduplication read only crate geometry. Historical success rates, trajectories, controller outputs and logs were excluded. Layouts were generated programmatically with selection blind to physics outcomes. This was not a human double-blind study.
 
-- 种子 150417。每题一个中心起点。按顺序各 20 道 single、32 道 offset、40 道 turn、16 道 detour、12 道 blocked，编号 u000 至 u119。共 120 道，全部保存。前 108 道为几何可行候选，物理可解性需由另一套实验判定。后 12 道单列，预期应被识别为不支持。任何后续失败不得触发换题。
-- 统一 layout13.parse 输入。主通道用 0.75 米深、1 米宽、0.75 米高的大木箱。仅中心位置及平面朝向变化。每题保留 2 至 6 个箱子，任意命名和编辑顺序。每层中点测试集为 ±20、40、60、80、100、120 毫米，双掌跨度 490 毫米。首、上箱允许的中点分别由各自的箱沿确定。
-- single 轮换 275、331、387、443 毫米附近的起距，目标为地面大箱。offset 有多个两层共用的中点。turn 两层横向相反，各离中心 261 至 294 毫米，迫使双掌中点换侧。detour 在首箱附近另摆地面小木箱，宽松的几何图会把它列为候选，箱顶到目标高差 1 米，不能继续向上。blocked 含起距太远、首箱横移过大、上箱横移过大各 4 道。额外小箱仍是真实几何，不提供隐藏路径。
-- 双层起距位于 265 至 390 毫米，主路两箱前沿 X 差 540 至 560 毫米，底座前沿 750 至 910 毫米，均有垂直支撑。每四道双层题有一道底座间隔 130 至 160 毫米。四类挑战用几何标签单列，底座有空隙不能证明上肢跨越了裸露缺口。
-- 对每个编号，从固定范围提出 192 组候选核心几何，保留所有候选的坐标和距离。前沿 X、中心 Y 相对起点表示，按首、上箱对应维度的 L∞ 距离比较，不计底座、干扰箱、命名和输入顺序，镜像也要检查。比较 14 所用的 220 项历史几何、14 的 24 道名义布局、额外 4 个开发样例及本批先前入选项。超出一个或两个 0.75 米大箱攀爬层的历史结构单列为不可比。另将历史与开发布局都假定可横移起点 ±50 毫米，取最小距离最大的候选，再以名义最小距离优先，其后不再打破生成顺序。精确重复则取消整个登记并排查，不用仿真结果选择候选。披露每组名义与扰动后的最近间距，不声称有固定的 50 毫米间距。
-- 部署仅将 layout 传给控制器。独立开发例 dev-high、dev-turn、dev-far、dev-gap 单列，不计入 120 道正式题。
+## Roster
+
+Use seed 150417 and one centered start per case. Keep all 120 IDs from u000 through u119 in this order.
+
+| Group | Count | Geometry |
+|---|---:|---|
+| single | 20 | Cycle starting distances near 275, 331, 387 and 443 mm. Target a large ground-level crate. |
+| offset | 32 | Several common midpoints work on both levels. |
+| turn | 40 | Opposite lateral offsets of 261 to 294 mm from center force a side change. |
+| detour | 16 | A small ground-level crate near the first crate appears feasible in a relaxed graph. The 1 m rise to the target prevents continuation. |
+| blocked | 12 | Four each with excessive starting distance, lower offset or upper offset. |
+
+Treat the first 108 as geometric candidates. Determine physical solvability separately. Expect the final 12 to be classified as unsupported. No substitutions after failures. Extra crates remain real geometry and do not supply hidden paths.
+
+## Layout constraints
+
+Use `layout13.parse` with 2 to 6 crates, arbitrary names and editing order. Large route crates measure 0.75 m deep, 1 m wide and 0.75 m high. Vary center and yaw only. Test midpoints at plus or minus 20, 40, 60, 80, 100 and 120 mm with palms 490 mm apart. Each rim defines its own allowable midpoints.
+
+Two-level starts range from 265 to 390 mm. The front edges differ by 540 to 560 mm along X. Base front edges range from 750 to 910 mm with vertical support. One in four two-level cases has a 130 to 160 mm base gap. Track the four challenge types by geometry. A base gap alone does not establish an unsupported arm crossing.
+
+## Candidate selection
+
+Propose 192 core geometries per ID in fixed ranges. Retain coordinates and distances for all candidates. Compare front X and center Y relative to the start for corresponding lower and upper crates using the maximum absolute difference. Include reflections. Ignore bases, distractors, names and input order.
+
+Compare against 220 historical geometries used in G1-14, its 24 nominal layouts, four additional development cases and earlier selections in this batch. Record historical layouts outside one or two 0.75 m levels as incomparable. Allow historical and development starts to shift laterally by up to 50 mm in either direction. Maximize the minimum distance under those shifts, then the nominal minimum distance, then retain generation order. Cancel registration and investigate any exact duplicate. Report nominal and perturbed nearest distances by group without assuming 50 mm separation.
+
+Pass only the layout to the controller. Exclude dev-high, dev-turn, dev-far and dev-gap from the 120 formal cases.

@@ -99,40 +99,40 @@ public static class HumanStructureTool
     public static CheckResult Check(HumanStructure root,string id)
     {
         var r=new CheckResult();var boxes=Boxes(root);
-        if(boxes.Length==0){r.errors.Add("没有箱子：用 Tools/Human Structures/Add ... Box 添加。");return Finish(root,r);}
-        if(boxes.Length>31)r.errors.Add($"箱子太多（{boxes.Length} 个），最多 31 个。");
-        if(boxes.Length==1)r.warnings.Add("只有一个箱子：评估集不收单箱结构，建议至少两个。");
+        if(boxes.Length==0){r.errors.Add("No boxes yet. Choose Tools > Human Structures > Add ... Box.");return Finish(root,r);}
+        if(boxes.Length>31)r.errors.Add($"Too many boxes ({boxes.Length}). The limit is 31.");
+        if(boxes.Length==1)r.warnings.Add("Only one box. Add at least one more to qualify for evaluation.");
         var start=BoxStackGenerator.Empty("start").start;
         var keepOut=new[] {new Bounds(start.torso.Position,new Vector3(.6f,.8f,.35f)),new Bounds(start.leftHand.Position,Vector3.one*.2f),new Bounds(start.rightHand.Position,Vector3.one*.2f)};
         foreach(var b in boxes)
         {
             var B=BoundsOf(b);
-            if(B.min.x<ArenaMinX-1e-3f||B.max.x>ArenaMaxX+1e-3f||B.min.z<ArenaMinZ-1e-3f||B.max.z>ArenaMaxZ+1e-3f)r.errors.Add($"{b.name} 超出场地（x -6..6 m，z -4..8 m，场景中的白色方框）。");
-            foreach(var k in keepOut){var e=k;e.Expand(2*StartMargin);if(Overlap3D(e,B)){r.errors.Add($"{b.name} 与起始姿态（橙色身体和双手）重叠或距离小于 5 cm。");break;}}
+            if(B.min.x<ArenaMinX-1e-3f||B.max.x>ArenaMaxX+1e-3f||B.min.z<ArenaMinZ-1e-3f||B.max.z>ArenaMaxZ+1e-3f)r.errors.Add($"{b.name} is outside the arena (white outline, x -6 to 6 m, z -4 to 8 m).");
+            foreach(var k in keepOut){var e=k;e.Expand(2*StartMargin);if(Overlap3D(e,B)){r.errors.Add($"{b.name} overlaps the start pose (orange torso and hands) or is less than 5 cm away.");break;}}
             bool grounded=Mathf.Abs(B.min.y)<.005f;
             bool onBox=boxes.Any(o=>o!=b&&Overlap2D(B,BoundsOf(o))&&Mathf.Abs(BoundsOf(o).max.y-B.min.y)<.005f);
-            if(!grounded&&!onBox)r.errors.Add($"{b.name} 悬空：下面没有支撑（菜单 Drop All，或打开 Structure 上的 Auto Drop）。");
+            if(!grounded&&!onBox)r.errors.Add($"{b.name} is floating. Use Drop All or enable Auto Drop on Structure.");
         }
         for(int i=0;i<boxes.Length;i++)for(int j=i+1;j<boxes.Length;j++)
-            if(Overlap3D(BoundsOf(boxes[i]),BoundsOf(boxes[j])))r.errors.Add($"{boxes[i].name} 与 {boxes[j].name} 相互穿插。");
+            if(Overlap3D(BoundsOf(boxes[i]),BoundsOf(boxes[j])))r.errors.Add($"{boxes[i].name} and {boxes[j].name} overlap.");
         if(r.errors.Count>0)return Finish(root,r);
         var names=new Dictionary<string,string>();StructureDocument doc;
         try{doc=BuildDocument(root,id,names);StructureJson.Validate(doc);}
-        catch(Exception ex){r.errors.Add("结构格式校验失败："+ex.Message);return Finish(root,r);}
+        catch(Exception ex){r.errors.Add("Invalid structure format: "+ex.Message);return Finish(root,r);}
         r.startMatches=StartKey(doc)==StartKey(TwoStep());
-        if(r.startMatches)r.info.Add("起始位置：与训练两级台阶（structures/curriculum-v1/two-step.json）完全一致。");
-        else r.errors.Add("起始位置与训练两级台阶不一致（ClimbCurriculum 会拒绝加载）。");
+        if(r.startMatches)r.info.Add("Start position matches the training stairs (structures/curriculum-v1/two-step.json).");
+        else r.errors.Add("Start position differs from the training stairs. ClimbCurriculum will reject this structure.");
         var rep=BoxStackSettlement.Settle(doc,out var settled);r.settlement=rep;
-        if(!rep.passed){r.errors.Add("落定稳定性检查未通过："+Explain(rep.reason,names));return Finish(root,r);}
-        r.info.Add($"落定稳定性：通过（{rep.simulatedSeconds:F1} s 模拟，最大位移 {rep.boxes.Max(m=>m.displacement)*100:F1} cm，最大转角 {rep.boxes.Max(m=>m.angle):F1}°）。");
+        if(!rep.passed){r.errors.Add("Settlement check failed: "+Explain(rep.reason,names));return Finish(root,r);}
+        r.info.Add($"Settlement passed after {rep.simulatedSeconds:F1} s. Max displacement: {rep.boxes.Max(m=>m.displacement)*100:F1} cm. Max rotation: {rep.boxes.Max(m=>m.angle):F1}°.");
         settled.validation=rep;settled.validation.inputHash=StructureJson.Hash(settled);r.settled=settled;
         var fe=BoxStackFeasibility.Check(settled);r.feasibility=fe;
-        if(fe.passed)r.info.Add("几何可行性：通过，路线 "+string.Join(" > ",fe.route.Select(x=>names.TryGetValue(x,out var n)?n:x)));
-        else r.warnings.Add("几何可行性：未通过（"+Explain(fe.reason,names)+"）。可以保存，但这个结构不计入成功率。");
+        if(fe.passed)r.info.Add("Geometry passed. Route: "+string.Join(" > ",fe.route.Select(x=>names.TryGetValue(x,out var n)?n:x)));
+        else r.warnings.Add("Geometry failed ("+Explain(fe.reason,names)+"). You can save this layout, but it will be excluded from the success rate.");
         r.nearest=NearestOf(settled);
-        r.info.Add(r.nearest.trainUnits<0?"与生成的训练结构：没有相同支撑关系的结构（拓扑上是新的）。":$"与最近的生成训练结构 {r.nearest.train} 相差 {r.nearest.trainUnits} 格（{r.nearest.trainUnits*5} cm）。");
-        if(r.nearest.linkedToTraining)r.warnings.Add($"与生成的训练结构 {r.nearest.train} 几乎相同（≤5 cm），作为人类新结构意义不大，建议改一改。");
-        if(r.nearest.linkedToEval)r.warnings.Add($"与评估结构 {r.nearest.eval} 几乎相同（≤5 cm）。");
+        r.info.Add(r.nearest.trainUnits<0?"No generated training layout has the same support topology.":$"Closest generated training layout: {r.nearest.train}. Difference: {r.nearest.trainUnits} grid units ({r.nearest.trainUnits*5} cm).");
+        if(r.nearest.linkedToTraining)r.warnings.Add($"This layout is nearly identical to training layout {r.nearest.train} (within 5 cm). Try a different arrangement.");
+        if(r.nearest.linkedToEval)r.warnings.Add($"This layout is nearly identical to evaluation layout {r.nearest.eval} (within 5 cm).");
         r.ok=true;return Finish(root,r);
     }
 
@@ -142,15 +142,15 @@ public static class HumanStructureTool
         var m=Regex.Match(reason??"",@"^(\w+):(.*)$");string head=m.Success?m.Groups[1].Value:reason,arg=m.Success?m.Groups[2].Value:"";
         switch(head)
         {
-            case "InitialPenetration":return "初始穿插："+string.Join(" / ",arg.Split('/').Select(Name));
-            case "UnsettledAfter10Seconds":return "10 秒内没有静止，结构不稳";
-            case "CollapsedOrRearranged":return "有箱子移动超过 5 cm 或转动超过 5°（悬挑太多或重心在支撑外）";
-            case "OutOfBounds":return "箱子掉出场地";
-            case "CoarseReachability":return "粗略可达性：有表面从下面一层够不到";
-            case "OutOfReach":return $"{Name(arg)} 够不到（比下面能站的表面高太多或太远；手臂最大够到站立面以上约 1.48 m）";
-            case "NoStandingSpot":return $"{Name(arg)} 上没有站立空间（需深 ≥0.45 m、宽 ≥0.68 m，上方净空 ≥0.85 m）";
-            case "GoalUnreachable":return "到不了最高的箱子";
-            case "SettledGeometry":return "落定后的几何检查："+arg;
+            case "InitialPenetration":return "Initial overlap: "+string.Join(" / ",arg.Split('/').Select(Name));
+            case "UnsettledAfter10Seconds":return "Boxes did not settle within 10 seconds";
+            case "CollapsedOrRearranged":return "A box moved over 5 cm or rotated over 5 degrees. Check overhang and center of mass";
+            case "OutOfBounds":return "A box fell outside the arena";
+            case "CoarseReachability":return "Coarse reachability failed. A surface is unreachable from the level below";
+            case "OutOfReach":return $"{Name(arg)} is out of reach. Check the gap and height. Arms reach about 1.48 m above a standing surface";
+            case "NoStandingSpot":return $"{Name(arg)} lacks standing space. Allow at least 0.45 m depth, 0.68 m width and 0.85 m overhead clearance";
+            case "GoalUnreachable":return "The highest box is unreachable";
+            case "SettledGeometry":return "Geometry after settlement: "+arg;
             default:return reason;
         }
     }
@@ -199,21 +199,21 @@ public static class HumanStructureTool
     public static string Save(HumanStructure root,string folder,bool interactive,bool allowInfeasible=false)
     {
         string author=Sanitize(root.Author);
-        if(author.Length==0){Tell(interactive,"请先填写作者","在 Hierarchy 里选中 Structure，在 Inspector 的 Author 填写名字（小写字母或数字，例如 cai）。");return null;}
+        if(author.Length==0){Tell(interactive,"Enter an author","Select Structure in the Hierarchy and enter a name in the Author field in the Inspector. Use lowercase letters or digits, e.g. cai.");return null;}
         string id=null;
         if(!string.IsNullOrEmpty(root.LoadedId)&&File.Exists(Path.Combine(folder,root.LoadedId+".json")))
         {
-            int choice=interactive?EditorUtility.DisplayDialogComplex("保存",$"这个结构是从 {root.LoadedId} 载入的。","覆盖 "+root.LoadedId,"取消","另存为新结构"):0;
+            int choice=interactive?EditorUtility.DisplayDialogComplex("Save",$"This layout was loaded from {root.LoadedId}.","Overwrite "+root.LoadedId,"Cancel","Save as new"):0;
             if(choice==1)return null;if(choice==0)id=root.LoadedId;
         }
         id??=NextId(folder,author);
         var r=Check(root,id);
-        if(!r.ok){Tell(interactive,"未保存：检查没有通过",r.text);return null;}
-        if(!r.feasibility.passed&&!(interactive?EditorUtility.DisplayDialog("几何可行性未通过",r.text+"\n\n仍然保存？（会记为不可行，不计入成功率）","仍然保存","取消"):allowInfeasible))return null;
+        if(!r.ok){Tell(interactive,"Checks failed. Layout was not saved.",r.text);return null;}
+        if(!r.feasibility.passed&&!(interactive?EditorUtility.DisplayDialog("Geometry check failed",r.text+"\n\nSave anyway? This layout will be marked infeasible and excluded from the success rate.","Save anyway","Cancel"):allowInfeasible))return null;
         Directory.CreateDirectory(folder);string path=Path.Combine(folder,id+".json").Replace('\\','/');
         File.WriteAllText(path,StructureJson.Serialize(r.settled));root.LoadedId=id;
         Debug.Log($"HUMAN_SAVED {path}\n{r.text}");
-        Tell(interactive,"已保存 "+id,path+"\n\n"+r.text);return path;
+        Tell(interactive,"Saved "+id,path+"\n\n"+r.text);return path;
     }
     static void Tell(bool interactive,string title,string text){if(interactive)EditorUtility.DisplayDialog(title,text,"OK");else Debug.Log(title+"\n"+text);}
 
@@ -360,9 +360,9 @@ public static class HumanStructureTool
     [MenuItem(Menu+"Drop All (re-stack bottom-up)",priority=41)]
     static void DropAllMenu(){var root=Root();if(root==null)return;foreach(var b in Boxes(root))Undo.RecordObject(b.transform,"Drop all");DropAll(root);UpdateGoalPreview(root);}
     [MenuItem(Menu+"Check Structure (no save)",priority=60)]
-    static void CheckMenu(){var root=Root();if(root==null)return;var r=Check(root,"human-check");EditorUtility.DisplayDialog(r.ok?"检查通过":"检查未通过",r.text,"OK");}
+    static void CheckMenu(){var root=Root();if(root==null)return;var r=Check(root,"human-check");EditorUtility.DisplayDialog(r.ok?"Checks passed":"Checks failed",r.text,"OK");}
     [MenuItem(Menu+"Save as Structure JSON",priority=61)]
-    static void SaveMenu(){var root=Root();if(root==null){EditorUtility.DisplayDialog("没有结构","先用 Open Builder Scene 打开搭建场景。","OK");return;}Save(root,Folder,true);}
+    static void SaveMenu(){var root=Root();if(root==null){EditorUtility.DisplayDialog("No structure","Choose Open Builder Scene first.","OK");return;}Save(root,Folder,true);}
     [MenuItem(Menu+"Load Structure JSON...",priority=80)]
     static void LoadMenu()
     {
@@ -373,11 +373,11 @@ public static class HumanStructureTool
     static void NewMenu()
     {
         var root=Root();if(root==null)return;
-        if(Boxes(root).Length>0&&!EditorUtility.DisplayDialog("新结构","删除场景里所有箱子？（已保存的 JSON 不受影响）","删除","取消"))return;
+        if(Boxes(root).Length>0&&!EditorUtility.DisplayDialog("New structure","Remove all boxes from this scene? Saved JSON files will remain unchanged.","Remove","Cancel"))return;
         Clear(root);UpdateGoalPreview(root);EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
     }
     [MenuItem(Menu+"Rebuild Manifest (all saved structures)",priority=100)]
-    static void ManifestMenu(){var m=RebuildManifest(Folder);EditorUtility.DisplayDialog("Manifest",$"{m.structures.Length} 个结构，落定通过 {m.structures.Count(e=>e.resettlePassed)}，可行 {m.structures.Count(e=>e.feasible)}。\n问题 {m.problems.Length} 个，近似重复对 {m.linkedPairs.Length} 个。详见 Console 和 {Folder}/manifest.json。","OK");}
+    static void ManifestMenu(){var m=RebuildManifest(Folder);EditorUtility.DisplayDialog("Manifest",$"Structures: {m.structures.Length}. Settled: {m.structures.Count(e=>e.resettlePassed)}. Feasible: {m.structures.Count(e=>e.feasible)}.\nProblems: {m.problems.Length}. Near-duplicate pairs: {m.linkedPairs.Length}. See the Console and {Folder}/manifest.json.","OK");}
 
     // ---------- batchmode ----------
     public static void BatchCreateScene(){CreateScene();}
@@ -397,7 +397,7 @@ public static class HumanStructureTool
         Expect(Mathf.Abs(upper.transform.position.y-.75f)<1e-4f&&Mathf.Abs(upper.transform.position.z-1.2f)<1e-4f,"drop onto the box below");
         var r=Check(root,"human-selftest-01");
         Expect(r.ok&&r.startMatches&&r.feasibility.passed,"two-step passes validation, start, settlement and feasibility");
-        Expect(r.nearest.trainUnits==0&&r.nearest.linkedToTraining&&r.warnings.Any(w=>w.Contains("几乎相同")),"two-step is reported as identical to a training structure");
+        Expect(r.nearest.trainUnits==0&&r.nearest.linkedToTraining&&r.warnings.Any(w=>w.Contains("nearly identical")),"two-step is reported as identical to a training structure");
         string path=Save(root,tmp,false);Expect(path!=null&&File.Exists(path)&&Path.GetFileName(path)=="human-selftest-01.json","saved as human-selftest-01.json");
         var saved=StructureJson.Parse(File.ReadAllText(path));
         Expect(saved.objects.Count(o=>o.settleAsDynamic)==2&&saved.validation.passed&&saved.generator.difficulty=="Human"&&StartKey(saved)==StartKey(TwoStep()),"saved document: 2 boxes, settled, same start");
@@ -412,18 +412,18 @@ public static class HumanStructureTool
         upper.transform.rotation=Quaternion.identity;SnapBox(upper,true);
         // 4. Failures with clear reasons.
         root.AutoDrop=false;
-        var floating=AddBox(root,HumanBoxPreset.Step,new Vector3(3,1.25f,3));Expect(Check(root,"x").errors.Any(e=>e.Contains("悬空")),"floating box rejected");UnityEngine.Object.DestroyImmediate(floating.gameObject);
-        var start=AddBox(root,HumanBoxPreset.Step,new Vector3(0,.25f,-.6f));Expect(Check(root,"x").errors.Any(e=>e.Contains("起始姿态")),"box over the start pose rejected");UnityEngine.Object.DestroyImmediate(start.gameObject);
-        var through=AddBox(root,HumanBoxPreset.Step,new Vector3(.3f,.25f,1.0f));Expect(Check(root,"x").errors.Any(e=>e.Contains("穿插")),"interpenetrating boxes rejected");UnityEngine.Object.DestroyImmediate(through.gameObject);
-        var outside=AddBox(root,HumanBoxPreset.Step,new Vector3(5.8f,.25f,3));Expect(Check(root,"x").errors.Any(e=>e.Contains("超出场地")),"box outside the arena rejected");UnityEngine.Object.DestroyImmediate(outside.gameObject);
+        var floating=AddBox(root,HumanBoxPreset.Step,new Vector3(3,1.25f,3));Expect(Check(root,"x").errors.Any(e=>e.Contains("floating")),"floating box rejected");UnityEngine.Object.DestroyImmediate(floating.gameObject);
+        var start=AddBox(root,HumanBoxPreset.Step,new Vector3(0,.25f,-.6f));Expect(Check(root,"x").errors.Any(e=>e.Contains("start pose")),"box over the start pose rejected");UnityEngine.Object.DestroyImmediate(start.gameObject);
+        var through=AddBox(root,HumanBoxPreset.Step,new Vector3(.3f,.25f,1.0f));Expect(Check(root,"x").errors.Any(e=>e.Contains("overlap")),"interpenetrating boxes rejected");UnityEngine.Object.DestroyImmediate(through.gameObject);
+        var outside=AddBox(root,HumanBoxPreset.Step,new Vector3(5.8f,.25f,3));Expect(Check(root,"x").errors.Any(e=>e.Contains("outside the arena")),"box outside the arena rejected");UnityEngine.Object.DestroyImmediate(outside.gameObject);
         root.AutoDrop=true;
         // 5. Overhang that cannot stand: Step on the far edge of a Step, 0.9 m out.
         Clear(root);AddBox(root,HumanBoxPreset.Step,new Vector3(0,0,1.5f));var over=AddBox(root,HumanBoxPreset.Step,new Vector3(0,3,2.4f));
-        var r5=Check(root,"x");Expect(!r5.ok&&r5.errors.Any(e=>e.Contains("落定")),"unstable overhang rejected by settlement: "+r5.errors.FirstOrDefault());
+        var r5=Check(root,"x");Expect(!r5.ok&&r5.errors.Any(e=>e.Contains("Settlement")),"unstable overhang rejected by settlement: "+r5.errors.FirstOrDefault());
         // 6. Stable but infeasible: a Tall box with a Tall box on top (2.0 m wall) is out of reach from the ground.
         Clear(root);AddBox(root,HumanBoxPreset.Tall,new Vector3(0,0,.9f));AddBox(root,HumanBoxPreset.Tall,new Vector3(0,3,.9f));
         var r6=Check(root,"x");
-        Expect((r6.ok&&!r6.feasibility.passed)||(!r6.ok&&r6.errors.Any(e=>e.Contains("可达"))),"2.0 m wall is reported unreachable: "+(r6.ok?r6.feasibility.reason:r6.errors.First()));
+        Expect((r6.ok&&!r6.feasibility.passed)||(!r6.ok&&r6.errors.Any(e=>e.Contains("reach"))),"2.0 m wall is reported unreachable: "+(r6.ok?r6.feasibility.reason:r6.errors.First()));
         Expect(Save(root,tmp,false,false)==null,"infeasible structure not saved without allowInfeasible");
         // 7. Manifest over the saved files.
         var m=RebuildManifest(tmp);Expect(m.structures.Length==2&&m.structures.All(e=>e.resettlePassed&&e.feasible&&e.startMatchesTwoStep)&&m.linkedPairs.Length==1,"manifest: 2 entries re-checked, 1 linked pair");

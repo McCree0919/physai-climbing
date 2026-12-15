@@ -1,27 +1,38 @@
-# G1-15 A–E 事前登记
+# G1-15 A to E preregistration
 
-本轮从独立工作树的 1585e99 出发。锁定 23 关节 G1、手掌理想点连接、同一髋部碰撞例外、单步 2 ms、60 秒上限、标准材质、站稳 S 和手部借力 H。没有训练、Unity 改动、外力、回合内重置或瞬移。以程序生成的 **120 个新布局** 做一次盲于结果的评测。开发只读旧几何和单独登记的开发例。技术故障单列，禁止根据成绩换题或改动封存版本。
+English translation of the protocol from the independent worktree based on `1585e99`. Freeze the 23-joint G1, ideal palm point attachments, existing hip collision exception, 2 ms step, 60 s cap, standard materials, stable stance (S) and hand support (H). No training, Unity changes, external assistance, in-episode resets or teleportation. Evaluate 120 new generated layouts once, with selection blind to outcomes. Use only past geometry and registered development examples for development. Record technical failures separately. Preserve every case and the frozen version regardless of performance.
 
-## A　几何和路线
+## A. Geometry and routes
 
-按 roster15 种子 150417 的固定顺序，单层目标 20、双层错位 32、必须变向 40、带无后继候选 16、超出动作范围 12。保留每道，均从指定中心起点运行。物理世界包含实际提交的 2–6 个木箱，固定大箱为可执行主路，支持固定的小箱、旋转箱和非目标支路参与碰撞。高台为两层共 1.5 m，间隔含远起距和两处底座间隙。只承诺前向标准大箱逐级到达，不宣称任意布局有解。记录去重和几何拒绝，不将拒绝算作登顶。
+Use roster15 seed 150417 in order. Include 20 single-level, 32 offset, 40 forced-turn, 16 dead-end alternative and 12 out-of-range cases. Use one central start per layout. All 2 to 6 submitted crates participate in physics. The route uses fixed large crates facing forward. Fixed small crates, rotated crates and side branches also collide. Two levels reach 1.5 m. Include distant starts and two base-gap conditions. Record deduplication and geometry rejections. Rejections cannot count as ascents. The study covers forward climbs on standard large crates only.
 
-## B　重新选点
+## B. Selecting a new grip
 
-每层双掌中点取 ±2、4、6、8、10、12 cm，脚位随中点调整。首箱站稳后读取负载、速度、双脚位置及下一层边缘，重新选择可用上层抓点。所有候选在仿真开始前就建好，干预期间只能切换原连接。正式每题执行一次 online 和一次禁止横移的 fixed，采用相同首抓和初态。固定方法若首抓位置不能延续，在首层安全停止，单列为缺少可行后继。实际双层中点分别与其目标误差至多 1 mm。要求物理复核、两层 S/H、握持释放顺序均通过，强制变向还要求实测中点异号、相距至少 39 mm。计入所有失败，预定前 108 个几何候选成功率至少 75%，其中 40 个强制变向至少 60%。另报 120 题全口径和 12 道超范围判断。几何可行不等于已证明物理可解，另按两法的成功并集统计已证实的可解组。
+Test palm midpoints at plus or minus 2, 4, 6, 8, 10 and 12 cm per level. Adjust feet accordingly. Once stable on the first crate, measure loads, speed, foot positions and the next rim to select the upper grip. Create all candidate attachments before simulation and switch only among these during interventions.
 
-## C　动作与对照
+Run online and fixed once each from identical initial states and first grips. Fixed prohibits lateral shifts. If the grip cannot continue, stop safely on level one and record no successor. Require measured midpoints within 1 mm of their targets, independent physics checks, S and H on both levels and valid grip and release order. Forced turns also require opposite signs and at least 39 mm separation.
 
-从 single 中取起距最远 4 例，从 offset、turn 各取前 4 例，从 detour 取首箱到后排底座净隙最大 4 例，同分按题号。每例加跑两种对照。同指令禁抓只取消手部连接，不取消自然手掌接触。仅腿采用原 legs13 独立跳跃与平衡控制，若观察到手部接触则另报。按 S 和物理有效统计登顶，单列首层到达和借力、离地、翻越、松手与站稳。禁抓失败仅能证实当前控制的依赖关系。保留无效及中途停止的轨迹。
+Count all failures. Require at least 75% on the first 108 geometric candidates and at least 60% on the 40 forced turns. Report all 120 and the 12 unsupported classifications separately. Use the union of successes from both methods to identify physically demonstrated solutions. Geometry alone cannot establish solvability.
 
-## D　失败与恢复
+## C. Movement controls
 
-同一次物理仿真，不回到先前姿态。每组按登记顺序各 8 个起点，对照开关使用一致的触发前状态，左、右交替，未触发计零。
-- turn 前 8 道首次单手偏高 20 mm，再 8 道水平向外偏 20 mm，必须观测到未锁定、另一手保持、实际重新接触同一抓点。
-- offset 前 8 道在首层站稳后通知原定上层抓点不可使用，禁止使用该点。开启恢复需要选择另一组真实接触位置并站稳，关闭时安全停。没有改变碰撞体。
-- detour 前 8 道双手抓住首箱后地面交替迈步的首次落脚指令上偏 15 mm。分别运行停下、反馈寻找支撑和按原时序继续，另报开环成绩。
-- 主要成功率为 32 道中有触发、有配对证据、恢复并最终独立通过的比例，目标 ≥70%。另按子项报告，不推断随机跌倒或任意失衡救援。
+Select the four most distant single starts, first four offset and turn layouts each, and four detours with the largest clear gap from the first crate to the rear base. Break ties by ID. Add two controls per case.
 
-## E　回归与复核
+- Disable attachments with commands unchanged. Retain natural palm contact.
+- Use the independent legs13 jump and balance controller. Report any hand contacts.
 
-在 14 的 72 个初态上复测原几何策略通过的 71 次及另一个失败。继续复核 13E.2 原 180 个旧初态和 14 的受控补抓组。分开报告同策略保留和新规划通过率，原成功要求全部保住。严格物理无效的回合全部作失败，控制器自报成功但验证器判无效的数量另列。已经进入新样本测试后，禁止使用失败例修改参数再覆盖成绩。现场另用真实编辑操作验证，真人自由出题留待参与者，不能代填。
+Score ascent by S and physical validity. Record first-level arrival, hand support, lift-off, mantle, release and stance separately. Attachment failures establish dependence for the tested controller only. Keep invalid and interrupted trajectories.
+
+## D. Failure and recovery
+
+Continue the same simulation without rewinding. Use eight starts per intervention in registration order, match pre-trigger states, alternate sides and score missing triggers as zero.
+
+- On the first eight turn layouts, offset the initial one-hand reach 20 mm upward. On the next eight, offset it 20 mm outward. Observe failed locking, continued support by the other hand and renewed contact at the same point.
+- On the first eight offset layouts, deny the planned upper grip after stabilization on level one. Recovery must reach another physical contact pair and stabilize. With recovery disabled, stop safely. Do not change colliders.
+- On the first eight detours, raise the first alternating ground touchdown command by 15 mm after both hands attach to the first crate. Compare stopping, feedback search and original timing. Report open-loop outcomes separately.
+
+The primary recovery rate requires a trigger, paired evidence, recovery and independent final acceptance out of 32. Target at least 70%. Report subgroups separately. The intervention does not establish recovery from arbitrary falls.
+
+## E. Regression and verification
+
+Retest all 72 G1-14 starts, including 71 geometry-policy successes and one failure. Recheck 180 G1-13E.2 starts and the G1-14 controlled regrip group. Report same-policy retention separately from new-planner performance. Retain every original success. Count strict physics failures as failures and separately report controller successes overturned by verification. Do not tune against new failures and replace results. Verify live editing independently. Leave participant-created tasks to actual participants.

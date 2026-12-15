@@ -103,7 +103,7 @@
     "seek32.492": true,
     "frameCount": 838,
     "seconds": 33.52,
-    "bytes": 13048783,
+    "bytes": 12969278,
     "presentation_before_tail": 32.492
   },
   "cuts": {
@@ -114,10 +114,10 @@
   },
   "draft": false,
   "output": {
-    "G1-15-turn-feet.png": "f7dff57717c715292e4e83c7b1a23ca9f2bd3c10f08267bbffe1f6a396821df8",
-    "G1-15-turn-final.png": "412b103404f1446a3a5f9b1a5c25ca7c747f214239afdf53665c8a072c4ff635",
-    "G1-15-turn-first.png": "a52954b383f2ee88194b300b9967d1197cb7088c19cc3ca7239a41ad87cccb67",
-    "G1-15-turn-reach.png": "a7ec10d9c1845f52fa92111a89ff7afa8b69a171da18fe72640aefc52f84af2b",
-    "G1-15-turn.mp4": "7d18010e4340e898d7eae1f7ed6c20c0cfc360f5bc51ea1b026bd432fd90b3e0"
+    "G1-15-turn-feet.png": "c13ce877ae967934c012b96cb1f68a3c0b57b215c530184c48ab15b80ebbeef5",
+    "G1-15-turn-final.png": "898d2f606b824af13b1e79d0647f79ac5d2827368bf58c13586868b1c2505a3a",
+    "G1-15-turn-first.png": "56a332234859ef4018d15b8275422e4bbd712fe2b8d7b38e9eb8a35b4248a59d",
+    "G1-15-turn-reach.png": "8d03bc74c0b69fe9b7b9909399b9a59ba328281efcfa39f0c29c1e45b1da4c38",
+    "G1-15-turn.mp4": "a477689060c418bb93b8abc7d4084de3f3bf96e521a48ae2440dc500c9dab869"
   }
 }

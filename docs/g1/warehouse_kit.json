@@ -15,7 +15,7 @@
   "components": [
     {
       "id": "smallCrate",
-      "name": "小木箱",
+      "name": "Small crate",
       "label": "Small crate",
       "size": [
         0.5,
@@ -46,7 +46,7 @@
     },
     {
       "id": "largeCrate",
-      "name": "大木箱",
+      "name": "Large crate",
       "label": "Large crate",
       "size": [
         1.0,
@@ -77,7 +77,7 @@
     },
     {
       "id": "pallet",
-      "name": "托盘",
+      "name": "Pallet",
       "label": "Pallet",
       "size": [
         1.25,
@@ -108,7 +108,7 @@
     },
     {
       "id": "cinderBlock",
-      "name": "水泥砖",
+      "name": "Concrete block",
       "label": "Cinder block",
       "size": [
         0.5,
@@ -139,7 +139,7 @@
     },
     {
       "id": "plank",
-      "name": "长木板",
+      "name": "Long plank",
       "label": "Long plank",
       "size": [
         2.0,
@@ -170,7 +170,7 @@
     },
     {
       "id": "workbench",
-      "name": "工作台",
+      "name": "Workbench",
       "label": "Workbench",
       "size": [
         1.25,
@@ -249,7 +249,7 @@
     },
     {
       "id": "shelf",
-      "name": "货架",
+      "name": "Shelving unit",
       "label": "Shelf",
       "size": [
         1.0,

@@ -1,6 +1,6 @@
-"""仓库布局 v1 的唯一输入协议。单位米，Z 向上，X 向前，Y 向左。
+"""Warehouse layout v1 input schema. Units are meters. Z points up, X forward and Y left.
 
-仅检查固定安装时的接触和初始空间。通路、抓点和动作由导入后的几何查询决定。
+Checks fixed contacts and initial clearance only. Geometry queries determine routes, grips and actions after import.
 """
 import hashlib
 import json
@@ -17,7 +17,7 @@ _BOX_FIELDS = ('id', 'kind', 'center', 'yaw')
 def _sizes():
     catalog = json.loads(_CATALOG.read_text(encoding='utf-8-sig'))
     if catalog['materialId'] != 'lowFriction' or catalog['units']['length'] != 'm':
-        raise ValueError('仓库目录的材质或长度单位与布局版本 1 不一致。')
+        raise ValueError('Catalog material or length unit does not match layout v1.')
     sizes = {}
     for c in catalog['components']:
         kind = c['id']
@@ -26,10 +26,10 @@ def _sizes():
         w, h, d = c['size']
         if (kind in sizes or c['colliders'] != [dict(center=[0, 0, 0], size=c['size'])]
                 or not all(math.isfinite(x) and x > 0 for x in (w, h, d))):
-            raise ValueError(f'仓库目录中 {kind} 的尺寸或碰撞盒不符合布局版本 1。')
+            raise ValueError(f'Dimensions or collider for {kind} do not match layout v1.')
         sizes[kind] = (d, w, h)
     if sizes != {'smallCrate': (.5, .5, .5), 'largeCrate': (.75, 1., .75)}:
-        raise ValueError('仓库木箱的规格已改变，请核对布局版本。')
+        raise ValueError('Crate specifications have changed. Check the layout version.')
     return sizes
 
 
@@ -40,67 +40,67 @@ def _integer(value):
     try:
         return int(value)
     except ValueError:
-        raise ValueError('布局中的整数过大。') from None
+        raise ValueError('Integer in layout is too large.') from None
 
 
 def _unique(pairs):
     obj = {}
     for k, v in pairs:
         if k in obj:
-            raise ValueError(f'JSON 中的字段 {k!r} 重复。请只保留一项。')
+            raise ValueError(f'Duplicate JSON field {k!r}. Keep only one entry.')
         obj[k] = v
     return obj
 
 
 def _fields(obj, names, where):
     if not isinstance(obj, dict):
-        raise ValueError(f'{where}应为 JSON 对象。')
+        raise ValueError(f'{where} must be a JSON object.')
     for k in obj:
         if k not in names:
-            raise ValueError(f'{where}含未知字段 {k!r}。允许的字段为 {", ".join(names)}。')
+            raise ValueError(f'Unknown field {k!r} in {where}. Allowed fields are {", ".join(names)}.')
     for k in names:
         if k not in obj:
-            raise ValueError(f'{where}缺少字段 {k}。')
+            raise ValueError(f'Missing field {k} in {where}.')
 
 
 def _id(value, name):
     if (not isinstance(value, str) or not value or value != value.strip()
             or not value.isprintable()):
-        raise ValueError(f'{name} 应为非空文字，不能有首尾空格或控制字符。')
+        raise ValueError(f'{name} must be nonempty text without leading or trailing spaces or control characters.')
     return value
 
 
 def _xyz(values, name):
     if not isinstance(values, list) or len(values) != 3:
-        raise ValueError(f'{name} 应为包含三个数的坐标 [x, y, z]。')
+        raise ValueError(f'{name} must contain three coordinates [x, y, z].')
     xyz = []
     for v in values:
         # A bool is also an int in Python. Reject it before numeric conversion.
         if type(v) not in (int, float) or not -math.inf < v < math.inf:
-            raise ValueError(f'{name} 的坐标必须为有限数值。')
+            raise ValueError(f'Coordinates in {name} must be finite.')
         try:
             x = float(v)
         except OverflowError:
-            raise ValueError(f'{name} 的坐标超出数值范围。') from None
+            raise ValueError(f'Coordinates in {name} are out of range.') from None
         if math.ulp(x) > _EPS:
-            raise ValueError(f'{name} 的坐标过大，无法精确计算接触范围。')
+            raise ValueError(f'Coordinates in {name} are too large for accurate contact checks.')
         xyz.append(x if x else 0.)
     return xyz
 
 
 def _box(obj):
-    _fields(obj, _BOX_FIELDS, '木箱')
-    key = _id(obj['id'], '木箱 id')
+    _fields(obj, _BOX_FIELDS, 'Crate')
+    key = _id(obj['id'], 'Crate ID')
     kind, yaw = obj['kind'], obj['yaw']
     if not isinstance(kind, str) or kind not in _SIZES:
-        raise ValueError(f'木箱 {key} 的 kind 只支持 largeCrate 或 smallCrate。')
+        raise ValueError(f'Crate {key} must have kind largeCrate or smallCrate.')
     if type(yaw) not in (int, float) or yaw not in (0, 90, 180, 270):
-        raise ValueError(f'木箱 {key} 的 yaw 只允许 0、90、180 或 270 度。')
-    return dict(id=key, kind=kind, center=_xyz(obj['center'], f'木箱 {key} 的 center'), yaw=int(yaw))
+        raise ValueError(f'Crate {key} yaw must be 0, 90, 180 or 270 degrees.')
+    return dict(id=key, kind=kind, center=_xyz(obj['center'], f'Center of crate {key}'), yaw=int(yaw))
 
 
 def bounds(box):
-    """返回世界坐标下的 (lo, hi)，每项为 (x, y, z)。"""
+    """Return world bounds (lo, hi), each an (x, y, z) triple."""
     return _bounds(_box(box))
 
 
@@ -124,15 +124,15 @@ def _geometry(boxes, start):
     for box in boxes:
         key = box['id']
         if key in regions:
-            raise ValueError(f'木箱 id {key} 重复。请给每个木箱设置唯一 id。')
+            raise ValueError(f'Duplicate crate ID {key}. Assign a unique ID to each crate.')
         region = _bounds(box)
         if region[0][2] < -_EPS:
-            raise ValueError(f'结构失稳。木箱 {key} 穿入地面，请抬高箱底。')
+            raise ValueError(f'Crate {key} penetrates the floor. Raise the base.')
         if _overlap(region, body):
-            raise ValueError(f'木箱 {key} 在起点夹住身体。请移动木箱或起点。')
+            raise ValueError(f'Crate {key} intersects the starting pose. Move the crate or the start.')
         for other, extent in regions.items():
             if _overlap(region, extent):
-                raise ValueError(f'木箱 {key} 与 {other} 重叠。请移开其中一个。')
+                raise ValueError(f'Crates {key} and {other} overlap. Move one of them.')
         regions[key] = region
 
     # Support is order-independent. Strictly decreasing bottom heights ensure
@@ -146,44 +146,44 @@ def _geometry(boxes, start):
         contacts = [r for r in regions.values()
                     if abs(r[1][2]-bottom) <= _EPS and _overlap(region, r, 2)]
         if not contacts:
-            raise ValueError(f'结构失稳。木箱 {key} 浮空，请让箱底贴合地面或下方箱顶。')
+            raise ValueError(f'Crate {key} is floating. Rest it on the ground or a crate below.')
         if not any(all(lo[k]-_EPS <= box['center'][k] <= hi[k]+_EPS for k in (0, 1))
                    for lo, hi in contacts):
-            raise ValueError(f'结构失稳。木箱 {key} 的底面中心缺少垂直支撑，请向下方木箱内侧移动。')
+            raise ValueError(f'The base center of crate {key} is unsupported. Move it inward over the supporting crate.')
     return regions
 
 
 def parse(raw):
-    """验证 JSON 文本或字典，返回不引用输入列表的规范布局，保留编辑顺序。"""
+    """Validate JSON or a dictionary. Return a normalized layout with independent lists in edit order."""
     if isinstance(raw, str):
         try:
             raw = json.loads(raw, object_pairs_hook=_unique, parse_int=_integer)
         except json.JSONDecodeError as e:
-            raise ValueError(f'布局 JSON 格式错误。请检查第 {e.lineno} 行第 {e.colno} 列。') from None
+            raise ValueError(f'Invalid layout JSON at line {e.lineno}, column {e.colno}.') from None
         except RecursionError:
-            raise ValueError('布局 JSON 嵌套过深。') from None
-    _fields(raw, _FIELDS, '布局')
+            raise ValueError('Layout JSON nesting is too deep.') from None
+    _fields(raw, _FIELDS, 'Layout')
     if type(raw['version']) is not int or raw['version'] != 1:
-        raise ValueError('只支持布局版本 1。')
+        raise ValueError('Only layout version 1 is supported.')
     if raw['material'] != 'lowFriction':
-        raise ValueError('仓库木箱的 material 必须为 lowFriction。')
+        raise ValueError('Crate material must be lowFriction.')
     if raw['settled'] is not True:
-        raise ValueError('结构失稳或尚未落定。请先确认所有木箱已放稳。')
-    start = _xyz(raw['start'], '起点 start')
+        raise ValueError('The structure is unstable or unsettled. Check that all crates are at rest.')
+    start = _xyz(raw['start'], 'Start position')
     if start[2] != 0:
-        raise ValueError('起点应在地面上，start 的 z 必须为 0。')
-    target = _id(raw['target'], '目标 target')
+        raise ValueError('The start must be on the ground at z = 0.')
+    target = _id(raw['target'], 'Target')
     if not isinstance(raw['boxes'], list) or not raw['boxes']:
-        raise ValueError('boxes 应为非空列表，请至少放置一个木箱。')
+        raise ValueError('The boxes list must contain at least one crate.')
     boxes = [_box(b) for b in raw['boxes']]
     regions = _geometry(boxes, start)
     if target not in regions:
-        raise ValueError(f'目标木箱 {target} 不存在。请重新选择目标。')
+        raise ValueError(f'Target crate {target} does not exist. Choose another target.')
     return dict(version=1, material='lowFriction', settled=True, start=start, target=target, boxes=boxes)
 
 
 def digest(layout):
-    """同一结构不因 JSON 排版、键顺序、箱子排列或负零而改变哈希。"""
+    """Hash independently of JSON formatting, key order, crate order and negative zero."""
     normalized = parse(layout)
     normalized['boxes'].sort(key=lambda b: b['id'])
     data = json.dumps(normalized, ensure_ascii=False, sort_keys=True,

@@ -23,6 +23,10 @@ Both planners rejected the same 12 layouts before simulation. Of 108 attempted l
 
 Run `python -B docs/g1/check.py` from the repository root with Python and NumPy. The script checks file hashes, runs the [planner](planner15.py) on all [registered layouts](layouts.jsonl), reconstructs both u052 decisions from recorded feedback and counts the accepted trials in [exam.csv](exam.csv). Use the primary and control rows for the table. The other rows cover recovery and ablation tests.
 
-[Original registration (Chinese)](preregistration.md) | [Evaluation protocol (Chinese)](G1_15_PROTOCOL.md) | [Video provenance](G1-15-turn.json)
+[Layout registration](preregistration.md) | [Evaluation protocol](G1_15_PROTOCOL.md) | [Video provenance](G1-15-turn.json)
 
 This selection comes from the G1-15 experiment tree at `b9b1bdd`. The layout reader uses the bundled crate catalog instead of a Unity asset path. The video is a selected replay with slow motion and pauses. Its provenance also lists raw physics archives and frames omitted here. The check reads archived physics verdicts and does not rerun the simulator.
+
+## English edition
+
+The original [snapshot](https://github.com/McCree0919/physai-climbing/tree/41e7cff/docs/g1) retains the source documents and checksums. This edition translates the registration, protocol, catalog labels, planner messages and the reason field of 24 unsupported rows. All 344 trial records retain their original scores. The English replay uses the same recorded trajectory, timing and camera paths. The [visual model license](UNITREE-LICENSE.txt) accompanies the replay.

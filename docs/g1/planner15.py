@@ -24,7 +24,7 @@ def paths(layout,dy):
     data=parse(layout)
     boxes=sorted(data['boxes'],key=geometry_key)
     if not 1<=len(boxes)<=6 or dy not in (0.,.05,-.05):
-        raise ValueError('请选择 1 至 6 个箱子和支持的起点。')
+        raise ValueError('Choose 1 to 6 crates and a supported starting position.')
     target=next(b for b in boxes if b['id']==data['target'])
     sx,sy,_=data['start']
     sy+=dy
@@ -41,7 +41,7 @@ def paths(layout,dy):
             continue
         edges.append(dict(box=b['id'],height=hi[2],d=d,y=y,step=round(top-hi[2],9),to_goal=False))
     if not valid_main(target) or top not in (.75,1.5):
-        return [],edges,'当前终点需要前向的大木箱，箱顶高 0.75 或 1.50 米。'
+        return [],edges,'The target must be a forward-facing large crate with its top at 0.75 or 1.50 m.'
     options=[]
     for edge in edges:
         b=next(b for b in boxes if b['id']==edge['box'])
@@ -81,7 +81,7 @@ def paths(layout,dy):
             options.append(dict(roles=main,cfg=cfg,pairs=pairs))
         else:
             edge['reject']='too_far_laterally'
-    return options,edges,'' if options else '没有可执行的路线。请检查首箱起距、箱沿宽度、层间偏移与底座支撑。'
+    return options,edges,'' if options else 'No feasible route. Check the starting distance, rim width, lateral offset between levels and base support.'
 
 
 def transitions(cfg,dy):
