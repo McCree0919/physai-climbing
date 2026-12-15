@@ -22,6 +22,9 @@ namespace PhysicalAI.Structures
         [JsonProperty(Required=Required.Always)] public StartSpec start;
         [JsonProperty(Required=Required.Always)] public GoalSpec goal;
         public StabilityReport validation;
+        // Hand-built with free box sizes (in-game builder, structures/human-v1-freeform): settlement boxes may have any size 0.10..2.00 m on the
+        // 0.05 m grid, with mass = base preset mass x volume / preset volume (BoxPresets.FreeformMass). Absent (false) in every other document.
+        [JsonProperty(DefaultValueHandling=DefaultValueHandling.Ignore)] public bool freeform;
     }
     [Serializable] public sealed class Units { public string length,mass,time; }
     [Serializable] public sealed class GeneratorInfo
@@ -126,9 +129,11 @@ namespace PhysicalAI.Structures
                 Need(o!=null&&!string.IsNullOrWhiteSpace(o.id)&&ids.Add(o.id),"objects: null/duplicate ID");
                 string p="objects."+o.id;Need(o.type=="box",p+".type: only box supported");
                 Need(o.motion=="static"&&!o.movable,p+": runtime dynamic/kinematic deferred");
-                Need(o.settleAsDynamic ? o.massKg.HasValue&&Finite(o.massKg.Value)&&o.massKg>=10&&o.massKg<=30 : o.massKg==null,p+": settlement boxes require mass 10..30 kg; legacy static anchors require null");
+                if(doc.freeform&&o.settleAsDynamic)Need(o.massKg.HasValue&&Finite(o.massKg.Value)&&o.massKg>0,p+": freeform settlement boxes require a positive mass");
+                else Need(o.settleAsDynamic ? o.massKg.HasValue&&Finite(o.massKg.Value)&&o.massKg>=10&&o.massKg<=30 : o.massKg==null,p+": settlement boxes require mass 10..30 kg; legacy static anchors require null");
                 Vec(o.size,p+".size",true);Pose(o.pose,p+".pose");Need(mats.Contains(o.materialId??""),p+".materialId: missing reference");
-                if(o.settleAsDynamic)Need(BoxPresets.Matches(o.presetId,o.size)&&o.massKg==BoxPresets.Mass(o.presetId),p+": unknown preset, scale or mass");
+                if(doc.freeform&&o.settleAsDynamic)Need(BoxPresets.Ids.Contains(o.presetId)&&BoxPresets.FreeformSize(o.size)&&o.massKg==BoxPresets.FreeformMass(o.presetId,o.size),p+": freeform box needs a base preset, sizes 0.10..2.00 m on the 0.05 m grid and mass = preset mass x volume / preset volume");
+                else if(o.settleAsDynamic)Need(BoxPresets.Matches(o.presetId,o.size)&&o.massKg==BoxPresets.Mass(o.presetId),p+": unknown preset, scale or mass");
                 Need(!o.graspable||o.surfacePolicy=="autoBoxTop",p+".surfacePolicy: autoBoxTop required");
             }
             Need(doc.start!=null,"start required");Pose(doc.start.torso,"start.torso");Pose(doc.start.leftHand,"start.leftHand");Pose(doc.start.rightHand,"start.rightHand");

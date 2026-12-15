@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "name": "warehouse-v1",
+  "module": 0.25,
+  "moduleAxes": [
+    "x",
+    "z"
+  ],
+  "units": {
+    "length": "m",
+    "mass": "kg"
+  },
+  "convention": "size = width (x) x height (y) x depth (z); origin = centre of the bounding box; collider centres are relative to that origin; the footprint (width x and depth z) is on the 0.25 m module, the height is not; massRangeKg is the allowed mass per component (replaces the global 10..30 kg settlement range for kit components); all colliders use the lowFriction profile (0.15/0.15, Average, no bounce)",
+  "materialId": "lowFriction",
+  "components": [
+    {
+      "id": "smallCrate",
+      "name": "Small crate",
+      "label": "Small crate",
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "massKg": 10,
+      "massRangeKg": [
+        10,
+        10
+      ],
+      "colliders": [
+        {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      ],
+      "prefab": "Assets/WarehouseKit/Prefabs/smallCrate.prefab",
+      "visual": "wood planks with edge battens and a diagonal brace (battens 12 mm proud, no collider)"
+    },
+    {
+      "id": "largeCrate",
+      "name": "Large crate",
+      "label": "Large crate",
+      "size": [
+        1.0,
+        0.75,
+        0.75
+      ],
+      "massKg": 25,
+      "massRangeKg": [
+        25,
+        25
+      ],
+      "colliders": [
+        {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.0,
+            0.75,
+            0.75
+          ]
+        }
+      ],
+      "prefab": "Assets/WarehouseKit/Prefabs/largeCrate.prefab",
+      "visual": "wood planks with edge battens and diagonal braces (battens 12 mm proud, no collider)"
+    },
+    {
+      "id": "pallet",
+      "name": "Pallet",
+      "label": "Pallet",
+      "size": [
+        1.25,
+        0.15,
+        1.0
+      ],
+      "massKg": 15,
+      "massRangeKg": [
+        15,
+        15
+      ],
+      "colliders": [
+        {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1.25,
+            0.15,
+            1.0
+          ]
+        }
+      ],
+      "prefab": "Assets/WarehouseKit/Prefabs/pallet.prefab",
+      "visual": "top deck slats with gaps, stringers, blocks and bottom boards; the gaps are visual only, the collider is one solid block"
+    },
+    {
+      "id": "cinderBlock",
+      "name": "Concrete block",
+      "label": "Cinder block",
+      "size": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "massKg": 15,
+      "massRangeKg": [
+        15,
+        15
+      ],
+      "colliders": [
+        {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.5,
+            0.25,
+            0.25
+          ]
+        }
+      ],
+      "prefab": "Assets/WarehouseKit/Prefabs/cinderBlock.prefab",
+      "visual": "grey grainy concrete with two hollow cores; the cores are visual only, the collider is one solid block"
+    },
+    {
+      "id": "plank",
+      "name": "Long plank",
+      "label": "Long plank",
+      "size": [
+        2.0,
+        0.05,
+        0.25
+      ],
+      "massKg": 6,
+      "massRangeKg": [
+        6,
+        6
+      ],
+      "colliders": [
+        {
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            2.0,
+            0.05,
+            0.25
+          ]
+        }
+      ],
+      "prefab": "Assets/WarehouseKit/Prefabs/plank.prefab",
+      "visual": "light wood with grain and nail heads (4 mm proud, no collider)"
+    },
+    {
+      "id": "workbench",
+      "name": "Workbench",
+      "label": "Workbench",
+      "size": [
+        1.25,
+        0.75,
+        0.75
+      ],
+      "massKg": 20,
+      "massRangeKg": [
+        20,
+        20
+      ],
+      "colliders": [
+        {
+          "center": [
+            0,
+            0.35,
+            0
+          ],
+          "size": [
+            1.25,
+            0.05,
+            0.75
+          ]
+        },
+        {
+          "center": [
+            -0.595,
+            -0.025,
+            -0.345
+          ],
+          "size": [
+            0.06,
+            0.7,
+            0.06
+          ]
+        },
+        {
+          "center": [
+            -0.595,
+            -0.025,
+            0.345
+          ],
+          "size": [
+            0.06,
+            0.7,
+            0.06
+          ]
+        },
+        {
+          "center": [
+            0.595,
+            -0.025,
+            -0.345
+          ],
+          "size": [
+            0.06,
+            0.7,
+            0.06
+          ]
+        },
+        {
+          "center": [
+            0.595,
+            -0.025,
+            0.345
+          ],
+          "size": [
+            0.06,
+            0.7,
+            0.06
+          ]
+        }
+      ],
+      "prefab": "Assets/WarehouseKit/Prefabs/workbench.prefab",
+      "visual": "wood top on a metal frame, four metal legs; empty under the top"
+    },
+    {
+      "id": "shelf",
+      "name": "Storage rack",
+      "label": "Shelf",
+      "size": [
+        1.0,
+        1.5,
+        0.5
+      ],
+      "massKg": 30,
+      "massRangeKg": [
+        30,
+        30
+      ],
+      "colliders": [
+        {
+          "center": [
+            -0.475,
+            0,
+            -0.225
+          ],
+          "size": [
+            0.05,
+            1.5,
+            0.05
+          ]
+        },
+        {
+          "center": [
+            -0.475,
+            0,
+            0.225
+          ],
+          "size": [
+            0.05,
+            1.5,
+            0.05
+          ]
+        },
+        {
+          "center": [
+            0.475,
+            0,
+            -0.225
+          ],
+          "size": [
+            0.05,
+            1.5,
+            0.05
+          ]
+        },
+        {
+          "center": [
+            0.475,
+            0,
+            0.225
+          ],
+          "size": [
+            0.05,
+            1.5,
+            0.05
+          ]
+        },
+        {
+          "center": [
+            0,
+            -0.02,
+            0
+          ],
+          "size": [
+            1.0,
+            0.04,
+            0.5
+          ]
+        },
+        {
+          "center": [
+            0,
+            0.73,
+            0
+          ],
+          "size": [
+            1.0,
+            0.04,
+            0.5
+          ]
+        }
+      ],
+      "prefab": "Assets/WarehouseKit/Prefabs/shelf.prefab",
+      "visual": "four metal uprights and two wood shelves on metal frames (tops at 0.75 m and 1.50 m)"
+    }
+  ]
+}

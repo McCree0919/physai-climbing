@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using PhysicalAI.HumanBuild;
+using PhysicalAI.HumanBuildPlay;
 using PhysicalAI.Structures;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -16,21 +17,24 @@ using UnityEngine;
 // StructureJson.Validate, a start identical to the training two-step (the comparison ClimbCurriculum.Load makes), dynamic settlement
 // (BoxStackSettlement) and reports the geometry feasibility check (BoxStackFeasibility) and the distance to the generated sets.
 // Files go to structures/human-v1/human-<author>-NN.json; "Rebuild Manifest" re-checks every file and writes manifest.json.
+// Shared with the in-game builder (Assets/Scenes/HumanBuildPlay.unity, docs/HUMAN_BUILD_PLAY_GUIDE.md): the grid, arena, start-zone, support
+// and overlap rules, the document and the file naming are in HumanBuildRules (Assets/Scripts/HumanBuildPlay); the checks (CheckSpecs) and the
+// JSON writer (SaveChecked) below are the one implementation both tools call (the in-game builder through HumanBuildPlayBridge).
 public static class HumanStructureTool
 {
     public const string Folder="structures/human-v1",ScenePath="Assets/Scenes/HumanStructureBuilder.unity",MaterialFolder="Assets/Materials/HumanBuild";
-    public const float Grid=.05f;
+    public const float Grid=HumanBuildRules.Grid;
     const string Menu="Tools/Human Structures/";
-    const float ArenaMinX=-6,ArenaMaxX=6,ArenaMinZ=-4,ArenaMaxZ=8,StartMargin=.05f;
 
     // ---------- geometry helpers ----------
-    public static Vector3 PresetSize(HumanBoxPreset p)=>BoxPresets.Size(p.ToString());
+    public static Vector3 PresetSize(HumanBoxPreset p)=>HumanBuildRules.PresetSize(p.ToString());
     public static bool Rotated(Transform t)=>Mathf.RoundToInt(t.eulerAngles.y/90f)%2!=0;
-    public static Vector3 Footprint(HumanBox b){var s=PresetSize(b.Preset);return Rotated(b.transform)?new Vector3(s.z,s.y,s.x):s;}
+    public static Vector3 Footprint(HumanBox b)=>HumanBuildRules.Footprint(b.Preset.ToString(),Rotated(b.transform));
     public static Bounds BoundsOf(HumanBox b)=>new Bounds(b.transform.position,Footprint(b));
-    static float Snap(float v)=>Mathf.Round(v/Grid)*Grid;
-    static bool Overlap2D(Bounds a,Bounds b)=>a.min.x<b.max.x-1e-3f&&b.min.x<a.max.x-1e-3f&&a.min.z<b.max.z-1e-3f&&b.min.z<a.max.z-1e-3f;
-    static bool Overlap3D(Bounds a,Bounds b)=>Overlap2D(a,b)&&a.min.y<b.max.y-1e-3f&&b.min.y<a.max.y-1e-3f;
+    static float Snap(float v)=>HumanBuildRules.Snap(v);
+    static bool Overlap2D(Bounds a,Bounds b)=>HumanBuildRules.Overlap2D(a,b);
+    public static HumanBoxSpec Spec(HumanBox b)=>new HumanBoxSpec(b.name,b.Preset.ToString(),b.transform.position,Rotated(b.transform));
+    public static HumanBoxSpec[] Specs(HumanStructure root)=>Boxes(root).Select(Spec).ToArray();
     public static HumanStructure Root()=>UnityEngine.Object.FindAnyObjectByType<HumanStructure>();
     public static HumanBox[] Boxes(HumanStructure root)=>root==null?new HumanBox[0]:root.GetComponentsInChildren<HumanBox>();
 
@@ -73,17 +77,7 @@ public static class HumanStructureTool
     }
 
     // ---------- document and checks ----------
-    public static StructureDocument BuildDocument(HumanStructure root,string id,Dictionary<string,string> names=null)
-    {
-        var doc=BoxStackGenerator.Empty(id);doc.generator.difficulty="Human";
-        var list=new List<ObjectSpec>(doc.objects);int n=0;
-        foreach(var b in Boxes(root).OrderBy(b=>BoundsOf(b).min.y).ThenBy(b=>b.transform.position.z).ThenBy(b=>b.transform.position.x))
-        {
-            string oid=$"box{n++:D2}";names?.Add(oid,b.name);
-            list.Add(BoxStackGenerator.Box(oid,b.Preset.ToString(),b.transform.position,1,Rotated(b.transform)));
-        }
-        doc.objects=list.ToArray();BoxStackGenerator.SetGoal(doc);doc.generator.features=BoxStackGeometry.Measure(doc);return doc;
-    }
+    public static StructureDocument BuildDocument(HumanStructure root,string id,Dictionary<string,string> names=null)=>HumanBuildRules.BuildDocument(Specs(root),id,names);
 
     // Same string ClimbCurriculum.Load compares: torso and both hands, position and rotation, round-trip formatted.
     static string StartKey(StructureDocument d)=>string.Join("|",new[] {d.start.torso,d.start.leftHand,d.start.rightHand}.Select(p=>p.Position.ToString("R")+p.Rotation.ToString("R")));
@@ -98,32 +92,35 @@ public static class HumanStructureTool
 
     public static CheckResult Check(HumanStructure root,string id)
     {
-        var r=new CheckResult();var boxes=Boxes(root);
-        if(boxes.Length==0){r.errors.Add("No boxes yet. Choose Tools > Human Structures > Add ... Box.");return Finish(root,r);}
-        if(boxes.Length>31)r.errors.Add($"Too many boxes ({boxes.Length}). The limit is 31.");
-        if(boxes.Length==1)r.warnings.Add("Only one box. Add at least one more to qualify for evaluation.");
-        var start=BoxStackGenerator.Empty("start").start;
-        var keepOut=new[] {new Bounds(start.torso.Position,new Vector3(.6f,.8f,.35f)),new Bounds(start.leftHand.Position,Vector3.one*.2f),new Bounds(start.rightHand.Position,Vector3.one*.2f)};
-        foreach(var b in boxes)
+        var r=CheckSpecs(Specs(root),id);
+        if(root!=null)root.LastCheck=(r.ok?"OK":"FAILED")+"\n"+r.text;
+        return r;
+    }
+
+    // The structure check of both tools: rules, format, start, dynamic settlement, geometry feasibility, distance to the generated sets.
+    // freeform: the in-game builder's free-size mode (document marked freeform, actual sizes and masses); the checks are the same.
+    public static CheckResult CheckSpecs(IReadOnlyList<HumanBoxSpec> boxes,string id,bool freeform=false)
+    {
+        var r=new CheckResult();
+        if(boxes.Count==0){r.errors.Add("No boxes yet. Add a box to begin.");return Finish(r);}
+        if(boxes.Count>HumanBuildRules.MaxBoxes)r.errors.Add($"Too many boxes ({boxes.Count}). The limit is {HumanBuildRules.MaxBoxes}.");
+        if(boxes.Count==1)r.warnings.Add("Only one box. Add at least one more to qualify for evaluation.");
+        foreach(var (kind,i,j) in HumanBuildRules.Problems(boxes))switch(kind)
         {
-            var B=BoundsOf(b);
-            if(B.min.x<ArenaMinX-1e-3f||B.max.x>ArenaMaxX+1e-3f||B.min.z<ArenaMinZ-1e-3f||B.max.z>ArenaMaxZ+1e-3f)r.errors.Add($"{b.name} is outside the arena (white outline, x -6 to 6 m, z -4 to 8 m).");
-            foreach(var k in keepOut){var e=k;e.Expand(2*StartMargin);if(Overlap3D(e,B)){r.errors.Add($"{b.name} overlaps the start pose (orange torso and hands) or is less than 5 cm away.");break;}}
-            bool grounded=Mathf.Abs(B.min.y)<.005f;
-            bool onBox=boxes.Any(o=>o!=b&&Overlap2D(B,BoundsOf(o))&&Mathf.Abs(BoundsOf(o).max.y-B.min.y)<.005f);
-            if(!grounded&&!onBox)r.errors.Add($"{b.name} is floating. Use Drop All or enable Auto Drop on Structure.");
+            case HumanPlacementProblem.OutsideArena:r.errors.Add($"{boxes[i].Name} is outside the arena (x -6 to 6 m, z -4 to 8 m).");break;
+            case HumanPlacementProblem.StartZone:r.errors.Add($"{boxes[i].Name} overlaps the start pose or is less than 5 cm away.");break;
+            case HumanPlacementProblem.Floating:r.errors.Add($"{boxes[i].Name} is floating. Place it on a supporting surface.");break;
+            case HumanPlacementProblem.Interpenetration:r.errors.Add($"{boxes[i].Name} and {boxes[j].Name} overlap.");break;
         }
-        for(int i=0;i<boxes.Length;i++)for(int j=i+1;j<boxes.Length;j++)
-            if(Overlap3D(BoundsOf(boxes[i]),BoundsOf(boxes[j])))r.errors.Add($"{boxes[i].name} and {boxes[j].name} overlap.");
-        if(r.errors.Count>0)return Finish(root,r);
+        if(r.errors.Count>0)return Finish(r);
         var names=new Dictionary<string,string>();StructureDocument doc;
-        try{doc=BuildDocument(root,id,names);StructureJson.Validate(doc);}
-        catch(Exception ex){r.errors.Add("Invalid structure format: "+ex.Message);return Finish(root,r);}
+        try{doc=HumanBuildRules.BuildDocument(boxes,id,names,freeform);StructureJson.Validate(doc);}
+        catch(Exception ex){r.errors.Add("Invalid structure format: "+ex.Message);return Finish(r);}
         r.startMatches=StartKey(doc)==StartKey(TwoStep());
         if(r.startMatches)r.info.Add("Start position matches the training stairs (structures/curriculum-v1/two-step.json).");
         else r.errors.Add("Start position differs from the training stairs. ClimbCurriculum will reject this structure.");
         var rep=BoxStackSettlement.Settle(doc,out var settled);r.settlement=rep;
-        if(!rep.passed){r.errors.Add("Settlement check failed: "+Explain(rep.reason,names));return Finish(root,r);}
+        if(!rep.passed){r.errors.Add("Settlement check failed: "+Explain(rep.reason,names));return Finish(r);}
         r.info.Add($"Settlement passed after {rep.simulatedSeconds:F1} s. Max displacement: {rep.boxes.Max(m=>m.displacement)*100:F1} cm. Max rotation: {rep.boxes.Max(m=>m.angle):F1}°.");
         settled.validation=rep;settled.validation.inputHash=StructureJson.Hash(settled);r.settled=settled;
         var fe=BoxStackFeasibility.Check(settled);r.feasibility=fe;
@@ -133,7 +130,7 @@ public static class HumanStructureTool
         r.info.Add(r.nearest.trainUnits<0?"No generated training layout has the same support topology.":$"Closest generated training layout: {r.nearest.train}. Difference: {r.nearest.trainUnits} grid units ({r.nearest.trainUnits*5} cm).");
         if(r.nearest.linkedToTraining)r.warnings.Add($"This layout is nearly identical to training layout {r.nearest.train} (within 5 cm). Try a different arrangement.");
         if(r.nearest.linkedToEval)r.warnings.Add($"This layout is nearly identical to evaluation layout {r.nearest.eval} (within 5 cm).");
-        r.ok=true;return Finish(root,r);
+        r.ok=true;return Finish(r);
     }
 
     static string Explain(string reason,Dictionary<string,string> names)
@@ -155,11 +152,11 @@ public static class HumanStructureTool
         }
     }
 
-    static CheckResult Finish(HumanStructure root,CheckResult r)
+    static CheckResult Finish(CheckResult r)
     {
         var sb=new StringBuilder();
         foreach(var e in r.errors)sb.AppendLine("✗ "+e);foreach(var w in r.warnings)sb.AppendLine("! "+w);foreach(var i in r.info)sb.AppendLine("✓ "+i);
-        r.text=sb.ToString().TrimEnd();if(root!=null)root.LastCheck=(r.ok?"OK":"FAILED")+"\n"+r.text;
+        r.text=sb.ToString().TrimEnd();
         if(r.ok)Debug.Log("HUMAN_CHECK OK\n"+r.text);else Debug.LogWarning("HUMAN_CHECK FAILED\n"+r.text);
         return r;
     }
@@ -186,13 +183,17 @@ public static class HumanStructureTool
     }
 
     // ---------- save / load ----------
-    static string Sanitize(string author)=>Regex.Replace((author??"").Trim().ToLowerInvariant(),"[^a-z0-9]","");
-    static string NextId(string folder,string author)
+    static string Sanitize(string author)=>HumanBuildRules.Sanitize(author);
+    static string NextId(string folder,string author)=>HumanBuildRules.NextId(folder,author);
+
+    // The JSON writer of both tools: check, ask about an infeasible structure, then write the settled document as <folder>/<id>.json.
+    public static string SaveChecked(IReadOnlyList<HumanBoxSpec> boxes,string folder,string id,Func<CheckResult,bool> confirmInfeasible,out CheckResult r,bool freeform=false)
     {
-        int next=1;
-        if(Directory.Exists(folder))foreach(var f in Directory.GetFiles(folder,$"human-{author}-*.json"))
-        {var m=Regex.Match(Path.GetFileNameWithoutExtension(f),$"^human-{author}-(\\d+)$");if(m.Success)next=Math.Max(next,int.Parse(m.Groups[1].Value)+1);}
-        return $"human-{author}-{next:D2}";
+        r=CheckSpecs(boxes,id,freeform);
+        if(!r.ok||(!r.feasibility.passed&&!confirmInfeasible(r)))return null;
+        Directory.CreateDirectory(folder);string path=Path.Combine(folder,id+".json").Replace('\\','/');
+        File.WriteAllText(path,StructureJson.Serialize(r.settled));
+        Debug.Log($"HUMAN_SAVED {path}\n{r.text}");return path;
     }
 
     // Returns the written path, or null. interactive=false: no dialogs; an infeasible structure is saved only with allowInfeasible.
@@ -207,12 +208,11 @@ public static class HumanStructureTool
             if(choice==1)return null;if(choice==0)id=root.LoadedId;
         }
         id??=NextId(folder,author);
-        var r=Check(root,id);
+        string path=SaveChecked(Specs(root),folder,id,c=>interactive?EditorUtility.DisplayDialog("Geometry check failed",c.text+"\n\nSave anyway? This layout will be marked infeasible and excluded from the success rate.","Save anyway","Cancel"):allowInfeasible,out var r);
+        root.LastCheck=(r.ok?"OK":"FAILED")+"\n"+r.text;
         if(!r.ok){Tell(interactive,"Checks failed. Layout was not saved.",r.text);return null;}
-        if(!r.feasibility.passed&&!(interactive?EditorUtility.DisplayDialog("Geometry check failed",r.text+"\n\nSave anyway? This layout will be marked infeasible and excluded from the success rate.","Save anyway","Cancel"):allowInfeasible))return null;
-        Directory.CreateDirectory(folder);string path=Path.Combine(folder,id+".json").Replace('\\','/');
-        File.WriteAllText(path,StructureJson.Serialize(r.settled));root.LoadedId=id;
-        Debug.Log($"HUMAN_SAVED {path}\n{r.text}");
+        if(path==null)return null;
+        root.LoadedId=id;
         Tell(interactive,"Saved "+id,path+"\n\n"+r.text);return path;
     }
     static void Tell(bool interactive,string title,string text){if(interactive)EditorUtility.DisplayDialog(title,text,"OK");else Debug.Log(title+"\n"+text);}
@@ -225,7 +225,9 @@ public static class HumanStructureTool
 
     public static void LoadInto(HumanStructure root,string path)
     {
-        var doc=StructureJson.Parse(File.ReadAllText(path));Clear(root);bool drop=root.AutoDrop;root.AutoDrop=false;
+        var doc=StructureJson.Parse(File.ReadAllText(path));
+        if(doc.freeform)throw new InvalidOperationException(doc.id+" is a free-size structure (structures/human-v1-freeform); it can only be built in the in-game builder (Assets/Scenes/HumanBuildPlay.unity).");
+        Clear(root);bool drop=root.AutoDrop;root.AutoDrop=false;
         try
         {
             foreach(var o in doc.objects.Where(o=>o.settleAsDynamic))
@@ -250,12 +252,12 @@ public static class HumanStructureTool
 
     public static Manifest RebuildManifest(string folder)
     {
-        var entries=new List<ManifestEntry>();var problems=new List<string>();var canon=new List<(string id,ClimbGeneratorV2Sets.Canon[] c)>();
+        var entries=new List<ManifestEntry>();var problems=new List<string>();var canon=new List<(string id,ClimbGeneratorV2Sets.Canon[] c)>();bool anyFreeform=false;
         foreach(var f in Directory.Exists(folder)?Directory.GetFiles(folder,"*.json").Where(f=>Path.GetFileName(f)!="manifest.json").OrderBy(f=>f,StringComparer.Ordinal):Enumerable.Empty<string>())
         {
             string json=File.ReadAllText(f),name=Path.GetFileNameWithoutExtension(f);StructureDocument doc;
             try{doc=StructureJson.Parse(json);StructureJson.Validate(doc);}catch(Exception ex){problems.Add($"{name}: invalid ({ex.Message})");continue;}
-            if(doc.id!=name)problems.Add($"{name}: id {doc.id} differs from the file name");
+            if(doc.id!=name)problems.Add($"{name}: id {doc.id} differs from the file name");anyFreeform|=doc.freeform;
             var rep=BoxStackSettlement.Settle(doc,out var settled);var fe=BoxStackFeasibility.Check(rep.passed?settled:doc);var n=NearestOf(doc);
             var e=new ManifestEntry {id=doc.id,path=(folder+"/"+Path.GetFileName(f)).Replace('\\','/'),sha256=ClimbGeneratorV2Sets.Sha256(json),geometryKey=ClimbZeroShot.GeometryKey(doc),
                 startMatchesTwoStep=StartKey(doc)==StartKey(TwoStep()),resettlePassed=rep.passed,resettleReason=rep.reason,feasible=fe.passed,features=doc.generator?.features,feasibility=fe,
@@ -268,7 +270,8 @@ public static class HumanStructureTool
         for(int i=0;i<canon.Count;i++)for(int j=i+1;j<canon.Count;j++)
         {int d=ClimbGeneratorV2Sets.Distance(canon[i].c,canon[j].c);if(d>=0&&d<=1)pairs.Add($"{canon[i].id} ~ {canon[j].id} ({d} units)");}
         var manifest=new Manifest {set=Path.GetFileName(folder),unityVersion=Application.unityVersion,structures=entries.ToArray(),linkedPairs=pairs.ToArray(),problems=problems.ToArray(),
-            rule="hand-built with Tools/Human Structures (presets Step/Tall/Wide, 0.05 m grid, 90 degree yaw); each file re-validated, re-settled (BoxStackSettlement) and geometry-checked (BoxStackFeasibility); "+
+            rule=(anyFreeform?"hand-built with the in-game builder's free-size mode (StructureDocument.freeform: box sizes 0.10..2.00 m on the 0.05 m grid, mass = base preset mass x volume / preset volume, 90 degree yaw)":"hand-built with Tools/Human Structures (presets Step/Tall/Wide, 0.05 m grid, 90 degree yaw)")+
+                 "; each file re-validated, re-settled (BoxStackSettlement) and geometry-checked (BoxStackFeasibility); "+
                  "nearest* = max box-bound difference in 0.05 m units to the closest same-support-graph structure (mirrors included) in v2 train + two-step / v2 eval + v3 confirm, -1 = none; linked = within 1 unit"};
         Directory.CreateDirectory(folder);File.WriteAllText(folder+"/manifest.json",JsonUtility.ToJson(manifest,true));
         Debug.Log($"HUMAN_MANIFEST {folder}: {entries.Count} structures, settled {entries.Count(e=>e.resettlePassed)}, feasible {entries.Count(e=>e.feasible)}, linked to training {entries.Count(e=>e.linkedToTraining)}, "+
@@ -367,7 +370,9 @@ public static class HumanStructureTool
     static void LoadMenu()
     {
         var root=RootOrOpen();string path=EditorUtility.OpenFilePanel("Load structure",Path.GetFullPath(Folder),"json");if(string.IsNullOrEmpty(path))return;
-        LoadInto(root,path);UpdateGoalPreview(root);EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
+        try{LoadInto(root,path);}
+        catch(InvalidOperationException ex){EditorUtility.DisplayDialog("Cannot load layout","Free-size layouts can only be built in Play Mode in Assets/Scenes/HumanBuildPlay.unity.\n\n"+ex.Message,"OK");return;}
+        UpdateGoalPreview(root);EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
     }
     [MenuItem(Menu+"New Structure (clear boxes)",priority=81)]
     static void NewMenu()

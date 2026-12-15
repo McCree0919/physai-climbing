@@ -1,0 +1,1 @@
+{"name":"HumanBuildPlay","rootNamespace":"PhysicalAI.HumanBuildPlay","references":["Climber","Structures","ClimbLearning","Unity.ML-Agents","WarehouseKit"]}

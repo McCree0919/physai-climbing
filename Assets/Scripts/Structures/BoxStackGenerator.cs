@@ -19,6 +19,13 @@ namespace PhysicalAI.Structures
             switch(id){case "Step":return new Vector3(1.2f,.5f,1.2f);case "Tall":return new Vector3(1.2f,1,1.2f);case "Wide":return new Vector3(1.8f,.5f,1.2f);default:throw new ArgumentException("Unknown box preset "+id);}
         }
         public static float Mass(string id) => id=="Step"?15:25;
+        // Free sizes (in-game builder, StructureDocument.freeform): each axis 0.10..2.00 m on the 0.05 m grid. The three presets have different
+        // densities (Step 20.8, Tall 17.4, Wide 23.1 kg/m^3), so a free box keeps the density of the preset it was started from: an unchanged
+        // preset keeps its preset mass. Rounded to 1 g.
+        public const float FreeformMin=.1f,FreeformMax=2f;
+        public static bool FreeformSize(float[] size) => size!=null&&size.Length==3&&size.All(v=>v>=FreeformMin-1e-4f&&v<=FreeformMax+1e-4f&&Mathf.Abs(v*20-Mathf.Round(v*20))<1e-3f);
+        public static float FreeformMass(string id,float[] size)
+        {var s=Size(id);return Mathf.Round(Mass(id)*(size[0]*size[1]*size[2])/(s.x*s.y*s.z)*1000f)/1000f;}
         public static bool Matches(string id,float[] size)
         {
             if(!Ids.Contains(id))return false;

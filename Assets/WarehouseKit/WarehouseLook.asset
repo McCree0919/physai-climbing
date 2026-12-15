@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 839c256d19942414e9039b52e593f3cb, type: 3}
+  m_Name: WarehouseLook
+  m_EditorClassIdentifier: WarehouseKit::PhysicalAI.WarehouseKit.WarehouseLook
+  CrateWood: {fileID: 2100000, guid: d387ecdf08dfc5a4091554752d01eae2, type: 2}
+  FrameWood: {fileID: 2100000, guid: b9f5a903fbaacf24993b79dd7c37598c, type: 2}
+  PalletWood: {fileID: 2100000, guid: 821a22c0c3e895b4ca128f074bc56930, type: 2}
+  Plywood: {fileID: 2100000, guid: 110511c9b4b2f2244a71d7272a422c79, type: 2}
+  Steel: {fileID: 2100000, guid: 377ed89645ba1894aa523315fc143eeb, type: 2}
+  Strap: {fileID: 2100000, guid: d0f30f692183a8a4f99b90d1ad3d1db9, type: 2}
+  Shadow: {fileID: 2100000, guid: f427526d3247e8648ac18c2a338b8ceb, type: 2}
+  Tape: {fileID: 2100000, guid: bde847856c738ec4cbbfb46546fbfefc, type: 2}
+  Robot:
+    Shell: {fileID: 2100000, guid: 53b0e54162261bc4e8db04547305ff78, type: 2}
+    Dark: {fileID: 2100000, guid: cf75d3d24bb883648b1eb70aa46b5b90, type: 2}
+    Joint: {fileID: 2100000, guid: 23565d04722edf54a8f63a51589c0b40, type: 2}
+    Accent: {fileID: 2100000, guid: 93eadcd737d017048ac4e64150377ae4, type: 2}
+    Visor: {fileID: 2100000, guid: f4ca3102845ba154fbcd050f48ddf30a, type: 2}
+    LedFree: {fileID: 2100000, guid: faa60337e27238b458b8a4cb5b725a69, type: 2}
+    LedGrip: {fileID: 2100000, guid: fa879e0b3bc17824a9ebb4a7be0ab731, type: 2}

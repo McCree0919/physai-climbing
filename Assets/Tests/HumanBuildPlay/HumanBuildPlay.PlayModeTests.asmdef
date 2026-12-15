@@ -1,0 +1,1 @@
+{"name":"HumanBuildPlay.PlayModeTests","references":["HumanBuildPlay","Structures","Climber","ClimbLearning","Unity.ML-Agents","Unity.InferenceEngine"],"optionalUnityReferences":["TestAssemblies"]}
